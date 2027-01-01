@@ -59,13 +59,13 @@ export function findBrokenLinks(root: string, files: string[]): { file: string; 
     return broken;
 }
 
-/** `task <name>` mentions inside code spans/blocks that are not real tasks. */
+/** `mise run <name>` mentions inside code spans/blocks that are not real tasks. */
 export function findUnknownTasks(text: string, taskNames: string[]): string[] {
     const known = new Set(taskNames);
     const code = [...text.matchAll(/^(```|~~~)[\s\S]*?^\1|`[^`\n]*`/gm)].map((m) => m[0]);
     const unknown = new Set<string>();
     for (const chunk of code) {
-        for (const m of chunk.matchAll(/(?:^|[\s`$])task\s+([a-z][a-z0-9:_-]*)/g)) {
+        for (const m of chunk.matchAll(/(?:^|[\s`$])mise\s+run\s+([a-z][a-z0-9:_-]*)/g)) {
             const name = m[1] ?? "";
             if (!known.has(name)) unknown.add(name);
         }
@@ -175,19 +175,19 @@ if (import.meta.main) {
             problems.push(`${b.file}: broken link ${b.link}`);
         }
 
-        const list = await run("task", ["--list-all", "--json"], { cwd: root });
+        const list = await run("mise", ["tasks", "ls", "--json", "--local"], { cwd: root });
         if (list.code !== 0) {
-            throw new BastionError("`task --list-all --json` failed", {
-                hint: list.stderr.trim() || "is go-task installed? run `mise install`",
+            throw new BastionError("`mise tasks ls --json` failed", {
+                hint:
+                    list.stderr.trim() ||
+                    "is mise installed and this folder trusted? run `mise trust`",
                 docs: `${TROUBLESHOOTING}#tool-missing`,
             });
         }
-        const names = (JSON.parse(list.stdout) as { tasks: { name: string }[] }).tasks.map(
-            (t) => t.name,
-        );
+        const names = (JSON.parse(list.stdout) as { name: string }[]).map((t) => t.name);
         for (const f of files) {
             for (const t of findUnknownTasks(readFileSync(join(root, f), "utf8"), names)) {
-                problems.push(`${f}: unknown task \`task ${t}\``);
+                problems.push(`${f}: unknown task \`mise run ${t}\``);
             }
         }
 
@@ -202,7 +202,7 @@ if (import.meta.main) {
             throw new BastionError(
                 `docs check found ${problems.length} problem(s):\n  ${problems.join("\n  ")}`,
                 {
-                    hint: "fix the docs (or add the missing troubleshooting heading), then run `task check` again",
+                    hint: "fix the docs (or add the missing troubleshooting heading), then run `mise run check` again",
                     docs: `${TROUBLESHOOTING}#docs-check-failed`,
                 },
             );

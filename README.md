@@ -8,14 +8,14 @@ BastionPack is derived from [PanPack](https://github.com/ThePansmith/PanPack) by
 
 ## Features
 
-- **Modrinth first**: `task build` produces a `.mrpack`; `task release -- x.y.z` tags and CI publishes (GitHub Release, Modrinth, optional Discord). CurseForge is supported but off by default.
+- **Modrinth first**: `mise run build` produces a `.mrpack`; `mise run release x.y.z` tags and CI publishes (GitHub Release, Modrinth, optional Discord). CurseForge is supported but off by default.
 - **One source of truth**: the client pack and the server are built from the same `pakku-lock.json`, so their mod lists cannot diverge.
-- **One command per action**: `task --list` shows everything: setup, add a mod, check, build, run a server, release.
-- **Pinned and verified tools**: Pakku is pinned with a SHA-256; Java, Node and Task come from `mise`.
-- **`task doctor`**: checks your tools, the Prism instance, mod sides against Modrinth and override paths.
+- **One command per action**: `mise tasks` shows everything: setup, add a mod, check, build, run a server, release.
+- **Pinned and verified tools**: Pakku is pinned with a SHA-256; Java and Bun come from `mise`, which also runs every command.
+- **`mise run doctor`**: checks your tools, the Prism instance, mod sides against Modrinth and override paths.
 - **Server smoke test** in CI: a real `itzg/minecraft-server` boots the built pack before anything is published.
 - **Weekly mod-update PR** with a readable diff and the smoke-test result.
-- **Local server** with Docker and playit.gg: `task server:up`.
+- **Local server** with Docker and playit.gg: `mise run server:up`.
 - **Batteries included**: Sodium, ModernFix, FerriteCore, ImmediatelyFast, EntityCulling, Lithium, KubeJS, JEI, Jade and more.
 
 ## 5-minute start
@@ -23,13 +23,14 @@ BastionPack is derived from [PanPack](https://github.com/ThePansmith/PanPack) by
 Clone into a Prism instance (`<Prism>/instances/<name>/minecraft`), then:
 
 ```sh
+mise trust
 mise install
-task setup
-task init
-task setup:prism
+mise run setup
+mise run init
+mise run setup:prism
 ```
 
-Then, in your GitHub repository, tick Settings, Actions, General, **Allow GitHub Actions to create and approve pull requests** so the weekly mod-update PR works. Open Prism and press Play. Add a mod with `task mods:add -- <slug>`. Full walkthrough: [docs/getting-started.md](docs/getting-started.md).
+Then, in your GitHub repository, tick Settings, Actions, General, **Allow GitHub Actions to create and approve pull requests** so the weekly mod-update PR works. Open Prism and press Play. Add a mod with `mise run mods:add <slug>`. Full walkthrough: [docs/getting-started.md](docs/getting-started.md).
 
 ## Documentation
 

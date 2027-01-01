@@ -16,19 +16,20 @@ cd minecraft
 ## 2. Install tools and set up
 
 ```sh
+mise trust
 mise install
-task setup
+mise run setup
 ```
 
-`task setup` runs `pnpm install --frozen-lockfile`, downloads the pinned Pakku (checksum verified), fetches the mods and enables the git hook. It is safe to re-run.
+`mise run setup` runs `bun install --frozen-lockfile`, downloads the pinned Pakku (checksum verified), fetches the mods and enables the git hook. It is safe to re-run.
 
 ## 3. Make it yours
 
 ```sh
-task init
+mise run init
 ```
 
-It asks for the pack name, author, description, Modrinth slug, the Minecraft nicknames of the pack creators and a help link for Crash Assistant (it defaults to your GitHub issues page), then updates `pakku.json` and the Prism instance name, names the local server's Docker project after the pack, resets `CHANGELOG.md`, replaces this template README with a short pack README, and removes `docs/superpowers/`. Pass flags to skip the prompts (see `task --list`).
+It asks for the pack name, author, description, Modrinth slug, the Minecraft nicknames of the pack creators and a help link for Crash Assistant (it defaults to your GitHub issues page), then updates `pakku.json` and the Prism instance name, names the local server's Docker project after the pack, resets `CHANGELOG.md`, replaces this template README with a short pack README, and removes `docs/superpowers/`. Pass flags to skip the prompts (see `mise tasks`).
 
 Crash Assistant's reference mod list, `config/crash_assistant/modlist.json`, appears after a creator first launches the game. Commit it: crash reports diff the player's mods against it to show what they added or removed.
 
@@ -39,7 +40,7 @@ Replace the pack icon, `kubejs/config/packicon.png` (KubeJS shows it as the game
 Close Prism, then:
 
 ```sh
-task setup:prism
+mise run setup:prism
 ```
 
 This writes `instance.cfg` (including the `PreLaunchCommand` that runs `pakku fetch` before every launch) and `mmc-pack.json` (Minecraft 1.21.1 + NeoForge from the lock) into the instance folder, merging into an existing `instance.cfg`. Open Prism, the instance appears, press Play.
@@ -49,12 +50,12 @@ After the first launch, `git status` lists the configs the mods generated under 
 ## 5. Add your first mod
 
 ```sh
-task mods:find -- create
-task mods:add -- create
-task doctor
+mise run mods:find create
+mise run mods:add create
+mise run doctor
 ```
 
-Then press Play in Prism (the pre-launch fetch downloads it). `task doctor` cross-checks the mod's side against Modrinth; if it prints a `pakku.json` snippet, apply it ([wrong-mod-side](guides/wrong-mod-side.md)).
+Then press Play in Prism (the pre-launch fetch downloads it). `mise run doctor` cross-checks the mod's side against Modrinth; if it prints a `pakku.json` snippet, apply it ([wrong-mod-side](guides/wrong-mod-side.md)).
 
 ## 6. Configure the GitHub repository
 
@@ -66,22 +67,22 @@ Once, in the repository settings:
 ## 7. Check, build, release
 
 ```sh
-task check
-task test
-task build
+mise run check
+mise run test
+mise run build
 ```
 
 When you are ready, add notes under `## [Unreleased]` in `CHANGELOG.md`, commit, and from `main`:
 
 ```sh
-task release -- 0.1.0
+mise run release 0.1.0
 ```
 
 The tag triggers the release workflow. For the very first Modrinth upload see [first-modrinth-release](guides/first-modrinth-release.md).
 
 ## Verify it worked
 
-- `task doctor` shows no `error` lines.
+- `mise run doctor` shows no `error` lines.
 - The workflow permission above is on (Settings, Actions, General).
 - Prism launches the instance to the main menu with your mods.
-- `task build` writes `build/modrinth/<name>-<version>.mrpack`.
+- `mise run build` writes `build/modrinth/<name>-<version>.mrpack`.

@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
-import { build, restoreOnSignal } from "./build.ts";
+import { build, parseBuildArgs, restoreOnSignal } from "./build.ts";
 import { BastionError } from "./lib/errors.ts";
 import type { pakku } from "./lib/pakku.ts";
 
@@ -175,4 +175,32 @@ test("without serverpack the serverpack zip Pakku writes is removed", async () =
     const out = await build({ root, version: "1.0.0", serverpack: false, pakkuRunner: r });
     assert.equal(out.serverpack, undefined);
     assert.ok(!existsSync(join(root, "build", "serverpack")));
+});
+
+test("parseBuildArgs reads flags", () => {
+    assert.deepEqual(parseBuildArgs([]), { serverpack: false });
+    assert.deepEqual(parseBuildArgs(["--version", "1.2.0", "--serverpack"]), {
+        version: "1.2.0",
+        serverpack: true,
+    });
+    assert.deepEqual(parseBuildArgs(["--version=1.2.0"]), { version: "1.2.0", serverpack: false });
+});
+
+test("parseBuildArgs rejects bad input instead of building a dev version", () => {
+    const bad = [
+        ["--version"],
+        ["--version", "--serverpack"],
+        ["--version", "v1"],
+        ["--version="],
+        ["--verson", "1.2.0"],
+        ["1.2.0"],
+    ];
+    for (const argv of bad) {
+        assert.throws(
+            () => parseBuildArgs(argv),
+            (e: unknown) =>
+                e instanceof BastionError && e.docs?.endsWith("#invalid-version") === true,
+            argv.join(" "),
+        );
+    }
 });

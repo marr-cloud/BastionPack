@@ -79,7 +79,7 @@ export async function lockDiffSince(
         ]);
         if (d.code !== 0) {
             throw new BastionError(`pakku diff failed (exit ${d.code})`, {
-                hint: d.stderr.trim() || "run `task setup` and retry",
+                hint: d.stderr.trim() || "run `mise run setup` and retry",
                 docs: `${DOCS}#summary-diff-failed`,
             });
         }

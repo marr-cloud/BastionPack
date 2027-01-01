@@ -212,7 +212,7 @@ export function applyInit(
         throw new BastionError(`init failed partway: ${cause}`, {
             hint: markerWritten
                 ? "re-run with --force"
-                : "fix the cause and run `task init` again (pakku.json was not changed)",
+                : "fix the cause and run `mise run init` again (pakku.json was not changed)",
             docs: `${DOCS}#init-failed`,
         });
     }
@@ -246,7 +246,7 @@ export function parseInitArgs(argv: string[]): InitArgs {
         if (key === undefined) {
             throw invalid(
                 `Unknown argument "${arg}"`,
-                "usage: task init -- [--name N] [--author A] [--description D] [--modrinth-slug S] [--creators NICKS] [--help-link URL] [--force]",
+                "usage: mise run init [--name N] [--author A] [--description D] [--modrinth-slug S] [--creators NICKS] [--help-link URL] [--force]",
             );
         }
         const value = eq === -1 ? argv[++i] : arg.slice(eq + 1);

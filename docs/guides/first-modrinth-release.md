@@ -19,13 +19,13 @@ New Modrinth projects are reviewed manually, which can take days. Until approved
 
 Do the first release in this order, so 0.1.0 gets a tag, a GitHub Release and a changelog section, and the first Modrinth upload is one you watch:
 
-1. Tag the release: `task release -- 0.1.0` (from `main`, clean tree, non-empty `## [Unreleased]`). CI builds and creates the GitHub Release. It skips Modrinth because the secrets do not exist yet.
+1. Tag the release: `mise run release 0.1.0` (from `main`, clean tree, non-empty `## [Unreleased]`). CI builds and creates the GitHub Release. It skips Modrinth because the secrets do not exist yet.
 2. Upload by hand so you can see it work:
 
     ```sh
-    task build VERSION=0.1.0
-    task publish:modrinth -- --version 0.1.0 --dry-run
-    task publish:modrinth -- --version 0.1.0
+    mise run build --version 0.1.0
+    mise run publish:modrinth --version 0.1.0 --dry-run
+    mise run publish:modrinth --version 0.1.0
     ```
 
     `--dry-run` validates the `.mrpack` and prints what would be sent. The command refuses a version that already exists on the project.
@@ -33,7 +33,7 @@ Do the first release in this order, so 0.1.0 gets a tag, a GitHub Release and a 
 ## Then automate
 
 1. Repo settings, Secrets and variables, Actions: add secret `MODRINTH_TOKEN` and variable `MODRINTH_PROJECT_ID`.
-2. From 0.2.0 on, `task release -- 0.2.0` is enough. The tag runs the release workflow: build, server smoke test, GitHub Release, Modrinth upload with `--skip-existing`. See [workflows](../reference/workflows.md).
+2. From 0.2.0 on, `mise run release 0.2.0` is enough. The tag runs the release workflow: build, server smoke test, GitHub Release, Modrinth upload with `--skip-existing`. See [workflows](../reference/workflows.md).
 
 If the upload step fails, the GitHub Release still exists; re-run the job, or see [troubleshooting](../troubleshooting.md#publish-failed).
 

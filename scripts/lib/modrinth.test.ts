@@ -105,7 +105,7 @@ test("5xx -> retry later hint", async () => {
 test("fetch rejection -> can't reach Modrinth", async () => {
     const fetchImpl = (async () => {
         throw new TypeError("fetch failed");
-    }) as typeof fetch;
+    }) as unknown as typeof fetch;
     const c = createModrinthClient({ userAgent: UA, fetchImpl });
     await assert.rejects(c.search("x", { gameVersion: "1", loader: "n" }), (e: BastionError) => {
         assert.equal(e.message, "Can't reach Modrinth");

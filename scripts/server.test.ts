@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BastionError } from "./lib/errors.ts";
-import { authJvmOpts, parseEnvValue, upPlan, validateAuthServer } from "./server.ts";
+import {
+    authJvmOpts,
+    parseEnvValue,
+    parseServerArgs,
+    upPlan,
+    validateAuthServer,
+} from "./server.ts";
 
 test("local `up` recreates the container and forces a modpack resync", () => {
     const p = upPlan("up", true);
@@ -63,4 +69,10 @@ test("validateAuthServer accepts hostnames and https URLs only", () => {
 test("authJvmOpts is empty without an auth server and an agent flag with one", () => {
     assert.equal(authJvmOpts(""), "");
     assert.equal(authJvmOpts("ely.by"), "-javaagent:/authlib/authlib-injector.jar=ely.by");
+});
+
+test("parseServerArgs reads the command and --env-pack", () => {
+    assert.deepEqual(parseServerArgs(["up"]), { cmd: "up", envPack: false });
+    assert.deepEqual(parseServerArgs(["up", "--env-pack"]), { cmd: "up", envPack: true });
+    assert.throws(() => parseServerArgs(["up", "--nope"]), BastionError);
 });

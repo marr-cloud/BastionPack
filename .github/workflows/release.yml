@@ -33,24 +33,25 @@ jobs:
                   restore-keys: |
                       pakku-${{ runner.os }}-
 
-            - run: pnpm install --frozen-lockfile
-
-            - run: task setup
+            - run: mise run setup
 
             - name: Build
-              run: task build VERSION="$TAG" SERVERPACK="$BUILD_SERVERPACK"
+              run: |
+                  args=(--version "$TAG")
+                  if [ "$BUILD_SERVERPACK" = "true" ]; then args+=(--serverpack); fi
+                  mise run build "${args[@]}"
 
             - name: Server smoke test
-              run: task server:smoke
+              run: mise run server:smoke
               timeout-minutes: 20
 
             - name: Write release notes
-              run: node scripts/release-notes.ts "$TAG" --out build/release-notes.md
+              run: bun scripts/release-notes.ts "$TAG" --out build/release-notes.md
 
             - name: Detect prerelease
               id: kind
               run: |
-                  node --input-type=module -e '
+                  bun -e '
                     import { isPrerelease } from "./scripts/lib/semver.ts";
                     console.log(`prerelease=${isPrerelease(process.env.TAG ?? "")}`);
                   ' >> "$GITHUB_OUTPUT"
@@ -78,8 +79,8 @@ jobs:
                     echo "::notice::Skipping Modrinth upload: set the MODRINTH_TOKEN secret and the MODRINTH_PROJECT_ID variable to enable it."
                     exit 0
                   fi
-                  if ! task publish:modrinth -- --version "$TAG" --skip-existing; then
-                    echo "::error::Modrinth upload failed, but the GitHub Release already exists. Re-run this job (versions already on Modrinth are skipped), or run 'task build VERSION=$TAG' then 'task publish:modrinth -- --version $TAG' locally. See docs/troubleshooting.md#publish-failed"
+                  if ! mise run publish:modrinth --version "$TAG" --skip-existing; then
+                    echo "::error::Modrinth upload failed, but the GitHub Release already exists. Re-run this job (versions already on Modrinth are skipped), or run 'mise run build --version $TAG' then 'mise run publish:modrinth --version $TAG' locally. See docs/troubleshooting.md#publish-failed"
                     exit 1
                   fi
 

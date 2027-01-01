@@ -71,7 +71,7 @@ export async function build(opts: {
             throw new BastionError(`pakku fetch failed (exit ${fetched.code})`, {
                 hint:
                     fetched.stderr.trim() ||
-                    "see the Pakku output above; check your connection and run `task setup`",
+                    "see the Pakku output above; check your connection and run `mise run setup`",
                 docs: EXPORT_DOCS,
             });
         }
@@ -89,7 +89,7 @@ export async function build(opts: {
             throw new BastionError(`pakku export failed (exit ${exp.code})`, {
                 hint:
                     exp.stderr.trim() ||
-                    "see the Pakku output above; try `task setup` to refetch mods",
+                    "see the Pakku output above; try `mise run setup` to refetch mods",
                 docs: EXPORT_DOCS,
             });
         }
@@ -140,30 +140,47 @@ async function git(root: string, args: string[]): Promise<string> {
     const r = await run("git", args, { cwd: root });
     if (r.code !== 0) {
         throw new BastionError(`git ${args.join(" ")} failed`, {
-            hint: r.stderr.trim() || "pass VERSION=x.y.z to skip git detection",
+            hint: r.stderr.trim() || "pass --version x.y.z to skip git detection",
             docs: "docs/troubleshooting.md#version-detect",
         });
     }
     return r.stdout.trim();
 }
 
+/** Strict on purpose: a typo must not silently produce a dev build. */
+export function parseBuildArgs(argv: string[]): { version?: string; serverpack: boolean } {
+    const invalid = (message: string) =>
+        new BastionError(message, {
+            hint: "usage: mise run build [--version x.y.z] [--serverpack]; versions are MAJOR.MINOR.PATCH with an optional -prerelease and no leading v",
+            docs: "docs/troubleshooting.md#invalid-version",
+        });
+    const out: { version?: string; serverpack: boolean } = { serverpack: false };
+    for (let i = 0; i < argv.length; i++) {
+        const arg = argv[i] ?? "";
+        if (arg === "--serverpack") {
+            out.serverpack = true;
+        } else if (arg === "--version" || arg.startsWith("--version=")) {
+            const value = arg === "--version" ? (argv[++i] ?? "") : arg.slice("--version=".length);
+            if (!isSemver(value)) throw invalid(`--version "${value}" is not a valid semver`);
+            out.version = value;
+        } else {
+            throw invalid(`Unknown build argument "${arg}"`);
+        }
+    }
+    return out;
+}
+
 if (import.meta.main) {
     main(async () => {
+        const args = parseBuildArgs(process.argv.slice(2));
         const root = repoRoot();
-        let version = process.env.VERSION?.trim();
-        if (version) {
-            if (!isSemver(version)) {
-                throw new BastionError(`VERSION "${version}" is not a valid semver`, {
-                    hint: "use MAJOR.MINOR.PATCH with an optional -prerelease and no leading v, e.g. 1.2.0",
-                    docs: "docs/troubleshooting.md#invalid-version",
-                });
-            }
-        } else {
+        let version = args.version;
+        if (version === undefined) {
             const tags = (await git(root, ["tag", "--list"])).split(/\r?\n/).filter(Boolean);
             const sha = await git(root, ["rev-parse", "HEAD"]);
             version = devVersion({ lastTag: previousReleaseTag(tags), sha });
         }
-        const serverpack = process.env.SERVERPACK === "true";
+        const { serverpack } = args;
         console.log(`Building BastionPack ${version}${serverpack ? " (with serverpack)" : ""}`);
         const out = await build({ root, version, serverpack });
         console.log(`mrpack: ${out.mrpack}`);

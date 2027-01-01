@@ -1,8 +1,8 @@
 # Pakku reference
 
-Use this when you need a Pakku command or config fact. Pakku is not indexed in Context7; the full docs are at https://juraj-hrivnak.github.io/Pakku/ (source: `docs/topics/` in the Pakku repository). This page condenses what BastionPack uses. Pinned version: 1.5.0 (see `Taskfile.yml`).
+Use this when you need a Pakku command or config fact. Pakku is not indexed in Context7; the full docs are at https://juraj-hrivnak.github.io/Pakku/ (source: `docs/topics/` in the Pakku repository). This page condenses what BastionPack uses. Pinned version: 1.5.0 (see `mise.toml`).
 
-Prefer the `task` wrappers (`task mods:add` etc.). Call Pakku directly with `java -jar pakku.jar <command>` from the repo root. `-y` is a global flag and goes before the subcommand.
+Prefer the `mise run` wrappers (`mise run mods:add` etc.). Call Pakku directly with `java -jar pakku.jar <command>` from the repo root. `-y` is a global flag and goes before the subcommand.
 
 ## Commands used
 
@@ -36,12 +36,12 @@ Prefer the `task` wrappers (`task mods:add` etc.). Call Pakku directly with `jav
 
 | Issue | Problem                                                                              | What the template does                                                     |
 | ----- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| #131  | Modrinth side detection wrong (Create becomes `SERVER`).                             | `task doctor` cross-checks sides and prints the fix.                       |
+| #131  | Modrinth side detection wrong (Create becomes `SERVER`).                             | `mise run doctor` cross-checks sides and prints the fix.                   |
 | #141  | `!` exclusions in side override lists do not apply to paths included by `overrides`. | List side-specific folders fully per side.                                 |
-| #120  | Same path in `overrides` and `.pakku/server-overrides/` picks an arbitrary winner.   | `task doctor` warns.                                                       |
+| #120  | Same path in `overrides` and `.pakku/server-overrides/` picks an arbitrary winner.   | `mise run doctor` warns.                                                   |
 | #142  | No regeneration for lock merge conflicts.                                            | [lockfile-merge-conflict](../guides/lockfile-merge-conflict.md).           |
 | #150  | No "export only Modrinth" flag.                                                      | Target `modrinth`, so only the `.mrpack` and optional server zip are made. |
 
 ## Verify it worked
 
-`task doctor` confirms `pakku.jar` matches the pinned 1.5.0 checksum, and `task setup` prints `pakku 1.5.0: present` (or `downloaded` the first time).
+`mise run doctor` confirms `pakku.jar` matches the pinned 1.5.0 checksum, and `mise run setup` prints `pakku 1.5.0: present` (or `downloaded` the first time).

@@ -17,7 +17,7 @@ function fixture(files: Record<string, string>): string {
 
 test("slugify follows GitHub rules", () => {
     assert.equal(slugify("Java 21 not found!"), "java-21-not-found");
-    assert.equal(slugify("`task doctor` fails: why?"), "task-doctor-fails-why");
+    assert.equal(slugify("`mise run doctor` fails: why?"), "mise-run-doctor-fails-why");
 });
 
 test("findBrokenLinks reports missing files and anchors, ignores external and code", () => {
@@ -38,7 +38,7 @@ test("findBrokenLinks reports missing files and anchors, ignores external and co
 });
 
 test("findUnknownTasks finds task mentions that do not exist", () => {
-    const text = "Run `task setup` then `task foo`, `task mods:add -- x`, `task --list`.";
+    const text = "Run `mise run setup` then `mise run foo`, `mise run mods:add x`, `mise tasks`.";
     assert.deepEqual(findUnknownTasks(text, ["setup", "mods:add"]), ["foo"]);
 });
 

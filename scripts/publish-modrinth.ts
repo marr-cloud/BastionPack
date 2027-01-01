@@ -57,7 +57,7 @@ const LOADER_KEYS: Record<string, string> = {
 function detectLoader(deps: Record<string, string>): string {
     for (const [key, loader] of Object.entries(LOADER_KEYS)) if (deps[key]) return loader;
     throw new BastionError("The .mrpack declares no known mod loader", {
-        hint: "expected a neoforge entry in modrinth.index.json dependencies; re-run `task build`",
+        hint: "expected a neoforge entry in modrinth.index.json dependencies; re-run `mise run build`",
         docs: `${DOCS}#mrpack-invalid`,
     });
 }
@@ -92,7 +92,7 @@ export async function publishModrinth(o: {
         const msg = `The built pack is ${index.versionId}, not ${o.version}`;
         if (!o.dryRun) {
             throw new BastionError(msg, {
-                hint: `rebuild with \`task build VERSION=${o.version}\` before publishing`,
+                hint: `rebuild with \`mise run build --version ${o.version}\` before publishing`,
                 docs: `${DOCS}#publish-version-mismatch`,
             });
         }
@@ -101,7 +101,7 @@ export async function publishModrinth(o: {
     const gameVersion = index.dependencies["minecraft"];
     if (!gameVersion) {
         throw new BastionError("The .mrpack declares no Minecraft version", {
-            hint: "re-run `task build`",
+            hint: "re-run `mise run build`",
             docs: `${DOCS}#mrpack-invalid`,
         });
     }
@@ -162,7 +162,7 @@ export function findMrpack(root: string): string {
                 ? "No .mrpack found in build/modrinth"
                 : `Expected one .mrpack in build/modrinth, found ${files.length}: ${files.join(", ")}`,
             {
-                hint: "run `task build VERSION=x.y.z` (clear build/modrinth first if stale files remain)",
+                hint: "run `mise run build --version x.y.z` (clear build/modrinth first if stale files remain)",
                 docs: `${DOCS}#publish-mrpack-missing`,
             },
         );
@@ -186,7 +186,7 @@ function parseArgs(argv: string[]): {
         else if (a.startsWith("--version=")) version = a.slice("--version=".length);
         else {
             throw new BastionError(`Unknown argument: ${a}`, {
-                hint: "usage: task publish:modrinth -- [--dry-run] [--skip-existing] [--version x.y.z]",
+                hint: "usage: mise run publish:modrinth [--dry-run] [--skip-existing] [--version x.y.z]",
                 docs: `${DOCS}#publish-usage`,
             });
         }

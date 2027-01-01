@@ -5,12 +5,12 @@ import { run } from "./exec.ts";
 
 test("formatError prints message, hint and docs", () => {
     const e = new BastionError("pakku.jar not found", {
-        hint: "run `task setup`",
+        hint: "run `mise run setup`",
         docs: "docs/troubleshooting.md#pakku-missing",
     });
     assert.equal(
         formatError(e),
-        "✖ pakku.jar not found\n  → run `task setup`\n  docs: docs/troubleshooting.md#pakku-missing",
+        "✖ pakku.jar not found\n  → run `mise run setup`\n  docs: docs/troubleshooting.md#pakku-missing",
     );
 });
 

@@ -30,7 +30,7 @@ export function parseArgs(argv: string[]): { version: string; out: string } {
             const v = argv[++n];
             if (!v) {
                 throw new BastionError("--out needs a file path", {
-                    hint: "usage: node scripts/release-notes.ts <version> [--out <file>]",
+                    hint: "usage: bun scripts/release-notes.ts <version> [--out <file>]",
                     docs: `${DOCS}#release-notes-usage`,
                 });
             }
@@ -41,7 +41,7 @@ export function parseArgs(argv: string[]): { version: string; out: string } {
     }
     if (!version || !isSemver(version)) {
         throw new BastionError(`"${version ?? ""}" is not a valid release version`, {
-            hint: "usage: node scripts/release-notes.ts <version> [--out <file>] (the tag, e.g. 0.2.0)",
+            hint: "usage: bun scripts/release-notes.ts <version> [--out <file>] (the tag, e.g. 0.2.0)",
             docs: `${DOCS}#release-notes-usage`,
         });
     }

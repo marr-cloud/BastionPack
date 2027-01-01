@@ -15,8 +15,8 @@ Use this when git reports a conflict in `pakku-lock.json`. Pakku has no command 
 2. Re-apply your changes with the tasks, never by editing the JSON:
 
     ```sh
-    task mods:add -- <slug>
-    task mods:rm -- <slug>
+    mise run mods:add <slug>
+    mise run mods:rm <slug>
     ```
 
 3. For the weekly update PR, just close it and re-run the "Mod updates" workflow: the bot is the only automated writer of the lock.
@@ -24,4 +24,4 @@ Use this when git reports a conflict in `pakku-lock.json`. Pakku has no command 
 
 ## Verify it worked
 
-`git diff origin/main -- pakku-lock.json` shows only your intended mod changes, `task doctor` is green and `task build` succeeds.
+`git diff origin/main -- pakku-lock.json` shows only your intended mod changes, `mise run doctor` is green and `mise run build` succeeds.

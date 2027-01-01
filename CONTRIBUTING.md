@@ -4,18 +4,18 @@ Use this when you want to change the pack (add a mod, tweak a recipe, fix a conf
 
 ## Set up
 
-Follow [docs/getting-started.md](docs/getting-started.md): clone into a Prism instance folder, `mise install`, `task setup`, `task setup:prism`.
+Follow [docs/getting-started.md](docs/getting-started.md): clone into a Prism instance folder, `mise install`, `mise run setup`, `mise run setup:prism`.
 
 ## Make a change
 
 1. Branch from `main`.
 2. Change the pack:
-    - Mods: `task mods:find -- <query>`, `task mods:add -- <slug>`, `task mods:rm -- <slug>`. Never edit `pakku-lock.json` by hand.
+    - Mods: `mise run mods:find <query>`, `mise run mods:add <slug>`, `mise run mods:rm <slug>`. Never edit `pakku-lock.json` by hand.
     - Recipes: KubeJS in `kubejs/` ([guide](docs/guides/kubejs-recipes-and-optional-compat.md)).
     - Configs: change them in game, then commit the changed files in `config/`.
-3. Launch in Prism and test. Run `task doctor` after adding mods.
+3. Launch in Prism and test. Run `mise run doctor` after adding mods.
 4. Add a line under `## [Unreleased]` in `CHANGELOG.md`.
-5. Run `task check`, `task test` and `task build` (`task fix` repairs formatting).
+5. Run `mise run check`, `mise run test` and `mise run build` (`mise run fix` repairs formatting).
 6. Open a pull request. CI repeats these checks and boots a real server with the built pack.
 
 Keep each PR to one topic. Do not include unrelated config churn. If a config file changes on every launch, tell the maintainers instead of committing it.

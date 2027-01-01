@@ -19,7 +19,7 @@ import { run } from "./lib/exec.ts";
 
 const real = join(import.meta.dirname, "..");
 // These tests copy the template's own files as fixtures, so they only make sense before
-// `task init`; in a pack made from the template they are skipped.
+// `mise run init`; in a pack made from the template they are skipped.
 const initialized =
     JSON.parse(readFileSync(join(real, "pakku.json"), "utf8")).name !== "BastionPack";
 const templateTest = initialized ? test.skip : test;

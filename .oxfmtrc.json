@@ -9,7 +9,7 @@
         ".probe/**",
         "docs/superpowers/**",
         ".superpowers/**",
-        "pnpm-lock.yaml",
+        "bun.lock",
         "pakku.json",
         ".pakku/**",
         "LICENSE.md"

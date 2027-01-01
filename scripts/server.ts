@@ -57,7 +57,7 @@ async function prepareAuthlib(root: string): Promise<string> {
     const sha256 = process.env["AUTHLIB_SHA256"];
     if (!version || !sha256) {
         throw new BastionError("AUTHLIB_VERSION / AUTHLIB_SHA256 are not set", {
-            hint: "run through `task server:up` so the Taskfile pins are passed in",
+            hint: "run through `mise run server:up` so the mise.toml pins are passed in",
             docs: `${DOCS}#authlib-download`,
         });
     }
@@ -67,9 +67,9 @@ async function prepareAuthlib(root: string): Promise<string> {
         sha256,
         label: "authlib-injector",
         fileName: AUTHLIB_JAR,
-        retryHint: "check your network connection and retry `task server:up`",
+        retryHint: "check your network connection and retry `mise run server:up`",
         checksumHint:
-            "retry `task server:up`; if it persists the release asset changed — check AUTHLIB_SHA256",
+            "retry `mise run server:up`; if it persists the release asset changed — check AUTHLIB_SHA256",
         downloadDocs: `${DOCS}#authlib-download`,
         checksumDocs: `${DOCS}#authlib-checksum`,
     });
@@ -122,10 +122,22 @@ async function compose(root: string, rest: string[], env: NodeJS.ProcessEnv = {}
     }
 }
 
+export function parseServerArgs(argv: string[]): { cmd: string | undefined; envPack: boolean } {
+    const [cmd, ...rest] = argv;
+    const unknown = rest.find((a) => a !== "--env-pack");
+    if (unknown !== undefined) {
+        throw new BastionError(`Unknown server argument: ${unknown}`, {
+            hint: "usage: mise run server:up [--env-pack]",
+            docs: `${DOCS}#server-usage`,
+        });
+    }
+    return { cmd, envPack: rest.includes("--env-pack") };
+}
+
 async function build(root: string): Promise<void> {
-    const r = await run("node", [join(root, "scripts", "build.ts")], { cwd: root, inherit: true });
+    const r = await run("bun", [join(root, "scripts", "build.ts")], { cwd: root, inherit: true });
     if (r.code !== 0) {
-        throw new BastionError("task build failed", {
+        throw new BastionError("mise run build failed", {
             hint: "fix the build first, then retry",
             docs: `${DOCS}#export-failed`,
         });
@@ -135,13 +147,13 @@ async function build(root: string): Promise<void> {
 if (import.meta.main) {
     main(async () => {
         const root = repoRoot();
-        const cmd = process.argv[2];
+        const { cmd, envPack } = parseServerArgs(process.argv.slice(2));
         requireEnv(root);
         switch (cmd) {
             case "up":
             case "update": {
                 // Local mode: always serve the freshly built pack. A published slug in .env is used by `update`.
-                const local = process.env["SERVER_USE_ENV_PACK"] !== "true";
+                const local = !envPack;
                 const env: NodeJS.ProcessEnv = {};
                 env["AUTH_JVM_OPTS"] = await prepareAuthlib(root);
                 if (local) {
@@ -162,7 +174,7 @@ if (import.meta.main) {
                 break;
             default:
                 throw new BastionError(`Unknown server command: ${cmd ?? ""}`, {
-                    hint: "usage: node scripts/server.ts up|update|down|logs",
+                    hint: "usage: bun scripts/server.ts up|update|down|logs",
                     docs: `${DOCS}#server-usage`,
                 });
         }

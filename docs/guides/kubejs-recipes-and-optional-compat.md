@@ -9,11 +9,11 @@ KubeJS here runs **JavaScript only** (Rhino), not TypeScript. Scripts live in `k
 1. Launch the game with ProbeJS installed (it is client-side only and not exported).
 2. In a world run `/probejs dump`. Typings are written to `.probe/` (gitignored).
 3. Open the repository root in VS Code. Put `// @ts-check` at the top of a script for type hints.
-4. Optional: `task check:types` type-checks scripts against the typings (needs `.probe/`).
+4. Optional: `mise run check:types` type-checks scripts against the typings (needs `.probe/`).
 
 The dump also writes VS Code Copilot agents to `.github/agents/kubejs-*.agent.md`. They use the ProbeJS VS Code extension and are regenerated on every dump, so they are gitignored.
 
-`task check` lints scripts with oxlint, including the example rule `bastion/no-empty-recipe-remove` (never call `event.remove({})` with no filter).
+`mise run check` lints scripts with oxlint, including the example rule `bastion/no-empty-recipe-remove` (never call `event.remove({})` with no filter).
 
 ## Optional compat pattern
 
@@ -37,4 +37,4 @@ Use `Platform.isLoaded('modid')` with the mod id (not the Modrinth slug). Refere
 
 ## Verify it worked
 
-The recipe change shows in JEI, `logs/kubejs/server.log` has no errors, and with the optional mod removed the pack still starts (`task server:smoke`).
+The recipe change shows in JEI, `logs/kubejs/server.log` has no errors, and with the optional mod removed the pack still starts (`mise run server:smoke`).

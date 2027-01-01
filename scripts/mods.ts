@@ -15,13 +15,13 @@ export function parseModsArgs(argv: string[]): ModsCommand {
     const [cmd, ...rest] = argv;
     if (cmd !== "find" && cmd !== "add" && cmd !== "rm" && cmd !== "update") {
         throw new BastionError(`Unknown mods command: ${cmd ?? "(none)"}`, {
-            hint: "use task mods:find|mods:add|mods:rm|mods:update",
+            hint: "use mise run mods:find|mods:add|mods:rm|mods:update",
             docs: USAGE_DOCS,
         });
     }
     if (cmd !== "update" && rest.length === 0) {
         throw new BastionError(`mods:${cmd} needs at least one argument`, {
-            hint: `e.g. task mods:${cmd} -- <${cmd === "find" ? "query" : "slug"}>`,
+            hint: `e.g. mise run mods:${cmd} <${cmd === "find" ? "query" : "slug"}>`,
             docs: USAGE_DOCS,
         });
     }
@@ -72,14 +72,14 @@ export async function changeMods(
         const changed = readFileSync(lockPath, "utf8") !== readFileSync(before, "utf8");
         if (r.code !== 0 && !changed) {
             throw new BastionError(`pakku ${args.join(" ")} failed (exit ${r.code})`, {
-                hint: "read the Pakku output above; check the slugs with `task mods:find`",
+                hint: "read the Pakku output above; check the slugs with `mise run mods:find`",
                 docs: "docs/troubleshooting.md#mods-pakku-failed",
             });
         }
         const d = await deps.pakku(["diff", "-v", before, lockPath]);
         if (d.code !== 0) {
             throw new BastionError(`pakku diff failed (exit ${d.code})`, {
-                hint: d.stderr.trim() || "run `task setup` and retry",
+                hint: d.stderr.trim() || "run `mise run setup` and retry",
                 docs: "docs/troubleshooting.md#mods-pakku-failed",
             });
         }

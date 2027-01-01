@@ -6,6 +6,8 @@ All notable changes to this modpack are documented here. The format follows [Kee
 
 ### Changed
 
+- **Breaking:** the toolchain is now mise, Java and Bun. go-task, pnpm and Node are gone, and every command runs as `mise run <task> [args]`: `task mods:add -- create` is now `mise run mods:add create`. Run `mise trust` and `mise install` once, then `mise run setup`.
+- **Breaking:** build and server options are flags: `mise run build --version x.y.z --serverpack` (was `VERSION=` and `SERVERPACK=true`) and `mise run server:up --env-pack` (was `SERVER_USE_ENV_PACK=true`). Unknown build arguments are an error instead of a silent dev build.
 - The local server uses playit agent 1.2.0 (was 1.0.8): plain logs in `docker logs` and a clean `docker stop`. Dependabot now also opens PRs for the pinned Docker images in `server/compose.yaml`.
 
 ### Fixed
