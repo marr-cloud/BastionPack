@@ -10,7 +10,7 @@ Use this when a player cannot join the server: "mod mismatch", "missing mods", "
 4. **Server did not pick up the new pack.** `mise run server:update` pulls images and forces a modpack resync.
 5. **Timeout / cannot reach.** The server is not running (`mise run server:logs`), or the playit tunnel is down or points to the wrong local address. It must be `minecraft:25565` ([local-server-docker](local-server-docker.md)).
 
-6. **"Failed to verify username" with an Ely.by (or other third-party) account.** The server checks sessions against Mojang unless told otherwise. Set `AUTH_SERVER`: [troubleshooting](../troubleshooting.md#failed-to-verify-username).
+6. **"Failed to verify username" with an Ely.by (or other third-party) account.** The server checks sessions against Mojang unless told otherwise. See [alternative-accounts](alternative-accounts.md).
 
 ## Verify it worked
 

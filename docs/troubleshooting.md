@@ -322,7 +322,7 @@ Each entry is symptom, cause, fix.
 
 - Symptom: the player sees "Failed to verify username!" and the server log says `tried to join with an invalid session`.
 - Cause: the launcher and the server use different auth servers, typically an Ely.by launcher against a server that checks Mojang.
-- Fix: set `AUTH_SERVER=ely.by` in `server/.env` and run `mise run server:up`. See [Ely.by and other auth servers](guides/local-server-docker.md#elyby-and-other-auth-servers).
+- Fix: set `AUTH_SERVER=ely.by` in `server/.env` and run `mise run server:up`. If you moved to a Microsoft account, empty `AUTH_SERVER` instead. See [alternative-accounts](guides/alternative-accounts.md).
 
 ### Auth server invalid
 
