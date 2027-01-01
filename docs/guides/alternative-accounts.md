@@ -23,18 +23,20 @@ Everyone must then use an account of that auth server; Microsoft accounts are re
 [Drasl](https://github.com/unmojang/drasl) is an auth server you host yourself. Its `FallbackAPIServers` setting also accepts players from other systems, such as Mojang or Ely.by.
 
 1. Follow the [Drasl recipes](https://github.com/unmojang/drasl/blob/master/doc/recipes.md) to add each system as a fallback, and set `SignPublicKeys = false`.
-2. Set `enforce-secure-profile=false` in the Minecraft server's `server.properties`.
+2. Add `ENFORCE_SECURE_PROFILE=false` to `server/.env`. It sets `enforce-secure-profile` in `server.properties`.
 3. Point `AUTH_SERVER` at your instance, for example `https://drasl.example.com/authlib-injector`.
 
 Two systems can have different people with the same name. Drasl tries the fallback servers in order, and its docs warn that someone can register a player's name on an earlier one to impersonate them. Use a whitelist and add only services you trust.
 
 ## Loki instead of authlib-injector (UNVERIFIED)
 
-[Loki](https://github.com/unmojang/Loki) (AGPL-3.0) does the same job as authlib-injector and supports nearly every Minecraft version. The template does not download it. To try it, add this JVM argument to the client or server, and do not combine it with authlib-injector:
+[Loki](https://github.com/unmojang/Loki) (AGPL-3.0) does the same job as authlib-injector and supports nearly every Minecraft version. The template does not download it. To try it, add this JVM argument to the client (in Prism: instance Settings, Java, JVM arguments), and do not combine it with authlib-injector:
 
 ```
 -javaagent:/path/to/Loki.jar=drasl.example.com
 ```
+
+The local Docker server has no setting for Loki: you would have to mount the jar and change `JVM_OPTS` in `server/compose.yaml` yourself. The server can keep using authlib-injector through `AUTH_SERVER`.
 
 ## Verify it worked
 

@@ -10,12 +10,14 @@ AUTHLIB_VERSION = "1.2.8"
 AUTHLIB_SHA256 = "9c7f4343e6c82034958ffb48c14a2cb0c85928be7283103ce17da00c6d5a7b10"
 
 # Arguments after the task name go to the script: mise run mods:add create
+# (raw_args lets --help reach the script too, which prints its usage).
 
 [tasks.setup]
 description = "Install dependencies, download the pinned Pakku, fetch mods and enable git hooks"
 run = "bun scripts/setup.ts"
 
 [tasks.init]
+raw_args = true
 description = "Turn this template into your pack (names, README, changelog): init [--name N --author A --description D --modrinth-slug S --creators NICKS --help-link URL --force]"
 interactive = true
 run = "bun scripts/init.ts"
@@ -25,6 +27,7 @@ description = "Diagnose the environment and the pack (tools, pakku.jar, Prism, m
 run = "bun scripts/doctor.ts"
 
 [tasks.build]
+raw_args = true
 description = "Build the .mrpack (dev version by default): build [--version x.y.z] [--serverpack]"
 run = "bun scripts/build.ts"
 
@@ -61,33 +64,40 @@ description = "Rewrite only mmc-pack.json from pakku-lock.json (after a Minecraf
 run = "bun scripts/prism.ts sync"
 
 [tasks."mods:find"]
+raw_args = true
 description = "Search Modrinth for mods compatible with this pack: mods:find <query>"
 run = "bun scripts/mods.ts find"
 
 [tasks."mods:add"]
+raw_args = true
 description = "Add mods (Pakku) and show the lock diff: mods:add <slug...>"
 interactive = true
 run = "bun scripts/mods.ts add"
 
 [tasks."mods:rm"]
+raw_args = true
 description = "Remove mods (Pakku) and show the lock diff: mods:rm <slug...>"
 interactive = true
 run = "bun scripts/mods.ts rm"
 
 [tasks."mods:update"]
+raw_args = true
 description = "Update all mods, or only the given ones: mods:update [slug...]"
 interactive = true
 run = "bun scripts/mods.ts update"
 
 [tasks.release]
+raw_args = true
 description = "Cut a release (validate, promote the changelog, commit, tag and push): release x.y.z"
 run = "bun scripts/release.ts"
 
 [tasks."publish:modrinth"]
+raw_args = true
 description = "Upload the built .mrpack to Modrinth (reads .env): publish:modrinth [--dry-run] [--version x.y.z]"
 run = "bun scripts/publish-modrinth.ts"
 
 [tasks."server:up"]
+raw_args = true
 description = "Build the dev pack and start the local server + playit (needs server/.env): server:up [--env-pack]"
 run = "bun scripts/server.ts up"
 
@@ -101,6 +111,7 @@ interactive = true
 run = "bun scripts/server.ts logs"
 
 [tasks."server:update"]
+raw_args = true
 description = "Pull images and recreate the server with a forced modpack resync: server:update [--env-pack]"
 run = "bun scripts/server.ts update"
 

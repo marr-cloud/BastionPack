@@ -4,7 +4,7 @@ Use this when you want to change the pack (add a mod, tweak a recipe, fix a conf
 
 ## Set up
 
-Follow [docs/getting-started.md](docs/getting-started.md): clone into a Prism instance folder, `mise install`, `mise run setup`, `mise run setup:prism`.
+Follow [docs/getting-started.md](docs/getting-started.md): clone into a Prism instance folder, `mise trust`, `mise install`, `mise run setup`, `mise run setup:prism`.
 
 ## Make a change
 

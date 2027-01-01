@@ -16,6 +16,8 @@ services:
             MODRINTH_FORCE_SYNCHRONIZE: ${MODRINTH_FORCE_SYNCHRONIZE:-false}
             # authlib-injector agent for Ely.by and other auth servers; empty = Mojang (see AUTH_SERVER in .env).
             JVM_OPTS: ${AUTH_JVM_OPTS:-}
+            # Set to false only for mixed account systems (docs/guides/alternative-accounts.md).
+            ENFORCE_SECURE_PROFILE: ${ENFORCE_SECURE_PROFILE:-true}
         volumes:
             # A named volume, not a bind mount: on Docker Desktop for Windows a bind mount makes the
             # NeoForge install and every world save cross the Windows/Linux boundary (minutes, not seconds).

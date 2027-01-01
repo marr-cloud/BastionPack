@@ -9,8 +9,8 @@ Each entry is symptom, cause, fix.
 ### Tool missing
 
 - Symptom: `<tool> was not found`, `<tool> not found on PATH`, or `mise tasks ls --json` failed during `mise run check`.
-- Cause: a required program (java, bun, mise, git, docker) is not installed or not on `PATH`.
-- Fix: run `mise install` in the repo (the toolchain is pinned in `mise.toml`), open a new terminal, then `mise run doctor`. Docker is separate: install Docker Desktop for the `server:` tasks.
+- Cause: a required program (java, bun, mise, git, docker) is not installed or not on `PATH`, or mise does not trust this folder yet (`mise.toml` defines tasks, so mise asks once per clone).
+- Fix: run `mise trust` and then `mise install` in the repo (the toolchain is pinned in `mise.toml`), open a new terminal, then `mise run doctor`. Docker is separate: install Docker Desktop for the `server:` tasks.
 
 ### Java version
 

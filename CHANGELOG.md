@@ -8,7 +8,7 @@ All notable changes to this modpack are documented here. The format follows [Kee
 
 - **Breaking:** the toolchain is now mise, Java and Bun. go-task, pnpm and Node are gone, and every command runs as `mise run <task> [args]`: `task mods:add -- create` is now `mise run mods:add create`. Run `mise trust` and `mise install` once, then `mise run setup`.
 - **Breaking:** build and server options are flags: `mise run build --version x.y.z --serverpack` (was `VERSION=` and `SERVERPACK=true`) and `mise run server:up --env-pack` (was `SERVER_USE_ENV_PACK=true`). Unknown build arguments are an error instead of a silent dev build.
-- The local server uses playit agent 1.2.0 (was 1.0.8): plain logs in `docker logs` and a clean `docker stop`. Dependabot now also opens PRs for the pinned Docker images in `server/compose.yaml`.
+- The local server uses a newer playit agent (was 1.0.8): plain logs in `docker logs` and a clean `docker stop`. Dependabot now also opens PRs for the pinned Docker images in `server/compose.yaml`.
 
 ### Added
 
@@ -22,9 +22,9 @@ All notable changes to this modpack are documented here. The format follows [Kee
 
 ### Fixed
 
-- Packs made from the template no longer fail `task test` right after `task init`: the init tests use the template's own files as fixtures and now skip once the repo is initialized. CI also initializes a copy of the template and runs its checks and tests.
-- `task init` names the local server's Docker Compose project after the pack (it was `bastionpack` in every pack, so two packs on one PC shared a project and the same world volume).
-- Server-only mods (side `SERVER`, for example worldgen mods) are now in the `.mrpack`, marked server-only. `task build` used `pakku export --no-server`, which also dropped them, so a server installed from the `.mrpack` (the local Docker server, the CI smoke test) never had them.
+- Packs made from the template no longer fail `mise run test` right after `mise run init`: the init tests use the template's own files as fixtures and now skip once the repo is initialized. CI also initializes a copy of the template and runs its checks and tests.
+- `mise run init` names the local server's Docker Compose project after the pack (it was `bastionpack` in every pack, so two packs on one PC shared a project and the same world volume).
+- Server-only mods (side `SERVER`, for example worldgen mods) are now in the `.mrpack`, marked server-only. `mise run build` used `pakku export --no-server`, which also dropped them, so a server installed from the `.mrpack` (the local Docker server, the CI smoke test) never had them.
 
 ## [0.3.0] - 2026-10-26
 
