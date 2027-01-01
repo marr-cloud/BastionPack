@@ -4,11 +4,11 @@ Use this when you need to know what each GitHub Actions workflow runs and which 
 
 ## ci.yml
 
-Runs on pushes to `main` and on pull requests. Steps: `task check`, `task test`, `task build`, upload the `.mrpack` as an artifact, the server smoke test (real `itzg/minecraft-server` boot) and a job summary (pack, version, mod count, diff against the last tag; works with no tag). CI only verifies and never pushes commits.
+Runs on pushes to `main` and on pull requests. Steps: `mise run check`, `mise run test`, `mise run build`, upload the `.mrpack` as an artifact and the server smoke test (real `itzg/minecraft-server` boot). CI only verifies and never pushes commits.
 
 ## release.yml
 
-Runs on a tag like `1.2.0` (created by `task release`). Builds with the real version, runs the smoke test, creates a GitHub Release with the `.mrpack` and notes (the changelog section plus the mod diff; `-alpha`/`-beta` versions are pre-releases), then optionally publishes.
+Runs on a tag like `1.2.0` (created by `mise run release`). Builds with the real version, runs the smoke test, creates a GitHub Release with the `.mrpack` and notes (the changelog section plus the mod diff; `-alpha`/`-beta` versions are pre-releases), then optionally publishes.
 
 ## mod-updates.yml
 

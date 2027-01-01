@@ -136,7 +136,7 @@ export function mergeInstanceCfg(existing: string, name: string): string {
 export function parseMode(arg: string | undefined): "setup" | "sync" {
     if (arg === "setup" || arg === "sync") return arg;
     throw new BastionError(`Unknown mode ${JSON.stringify(arg ?? "")}; valid modes: setup, sync`, {
-        hint: "use `task setup:prism` or `task prism:sync`",
+        hint: "use `mise run setup:prism` or `mise run prism:sync`",
         docs: LAYOUT_DOCS,
     });
 }

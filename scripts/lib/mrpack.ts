@@ -20,7 +20,7 @@ async function unzip(file: string, filter?: (name: string) => boolean) {
         );
     } catch (e) {
         throw new BastionError(`Cannot read ${file} as an .mrpack: ${(e as Error).message}`, {
-            hint: "re-run `task build`; the file may be truncated or not a modpack",
+            hint: "re-run `mise run build`; the file may be truncated or not a modpack",
             docs: "docs/troubleshooting.md#mrpack-invalid",
         });
     }
@@ -31,7 +31,7 @@ export async function readMrpackIndex(file: string): Promise<MrpackIndex> {
     const raw = entries["modrinth.index.json"];
     if (!raw) {
         throw new BastionError(`${file} has no modrinth.index.json`, {
-            hint: "re-run `task build`; this does not look like a Modrinth modpack",
+            hint: "re-run `mise run build`; this does not look like a Modrinth modpack",
             docs: "docs/troubleshooting.md#mrpack-invalid",
         });
     }
@@ -41,7 +41,7 @@ export async function readMrpackIndex(file: string): Promise<MrpackIndex> {
         throw new BastionError(
             `modrinth.index.json in ${file} is not valid JSON: ${(e as Error).message}`,
             {
-                hint: "re-run `task build`",
+                hint: "re-run `mise run build`",
                 docs: "docs/troubleshooting.md#mrpack-invalid",
             },
         );

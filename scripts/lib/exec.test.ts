@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { test } from "node:test";
 import { run } from "./exec.ts";
 
@@ -17,9 +17,18 @@ test("run merges opts.env with the parent environment", async () => {
 });
 
 test("run executes .cmd shims on Windows", win, async () => {
-    const r = await run("npm", ["--version"]);
-    assert.equal(r.code, 0, r.stderr);
-    assert.match(r.stdout.trim(), /^\d+\.\d+\.\d+/);
+    const dir = mkdtempSync(join(tmpdir(), "bastion-shim-"));
+    try {
+        writeFileSync(join(dir, "hello.cmd"), "@echo ok\r\n");
+        const pathKey = Object.keys(process.env).find((k) => k.toLowerCase() === "path") ?? "PATH";
+        const r = await run("hello", [], {
+            env: { [pathKey]: `${dir}${delimiter}${process.env[pathKey]}` },
+        });
+        assert.equal(r.code, 0, r.stderr);
+        assert.equal(r.stdout.trim(), "ok");
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
 });
 
 test("run round-trips awkward arguments through a .cmd shim", win, async () => {

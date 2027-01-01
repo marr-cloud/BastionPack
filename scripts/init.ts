@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { freshChangelog } from "./lib/changelog.ts";
@@ -171,7 +171,6 @@ export function applyInit(
         writeFileSync(join(root, ".pakku/prism-overrides/instance.cfg"), instanceCfg);
         writeFileSync(join(root, "CHANGELOG.md"), freshChangelog());
         writeFileSync(join(root, "README.md"), renderReadme(a));
-        rmSync(join(root, "docs/superpowers"), { recursive: true, force: true });
         if (caConfig !== undefined) writeFileSync(caFile, caConfig);
 
         // Each pack gets its own Docker project, so its server never reuses another pack's world volume.
@@ -212,7 +211,7 @@ export function applyInit(
         throw new BastionError(`init failed partway: ${cause}`, {
             hint: markerWritten
                 ? "re-run with --force"
-                : "fix the cause and run `task init` again (pakku.json was not changed)",
+                : "fix the cause and run `mise run init` again (pakku.json was not changed)",
             docs: `${DOCS}#init-failed`,
         });
     }
@@ -246,7 +245,7 @@ export function parseInitArgs(argv: string[]): InitArgs {
         if (key === undefined) {
             throw invalid(
                 `Unknown argument "${arg}"`,
-                "usage: task init -- [--name N] [--author A] [--description D] [--modrinth-slug S] [--creators NICKS] [--help-link URL] [--force]",
+                "usage: mise run init [--name N] [--author A] [--description D] [--modrinth-slug S] [--creators NICKS] [--help-link URL] [--force]",
             );
         }
         const value = eq === -1 ? argv[++i] : arg.slice(eq + 1);

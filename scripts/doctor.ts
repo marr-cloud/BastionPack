@@ -138,7 +138,7 @@ export function checkCrashAssistant(root: string, lock: PakkuLock): Finding[] {
     if (!lock.projects.some((p) => p.slug["modrinth"] === "crash-assistant")) return [];
     if (!existsSync(file)) return [];
     const cfg = parseCrashAssistantConfig(readFileSync(file, "utf8"));
-    const fix = `run \`task init\`, or edit ${CA_CONFIG}`;
+    const fix = `run \`mise run init\`, or edit ${CA_CONFIG}`;
     const findings: Finding[] = [];
     if (!cfg.creators?.length || cfg.creators.includes("CHANGE_ME")) {
         findings.push({
@@ -179,40 +179,39 @@ async function toolChecks(root: string): Promise<Finding[]> {
                   docs: `${TS}#java-version`,
               },
     );
-    const node = Number(process.versions.node.split(".")[0]);
+    const bun = process.versions["bun"] ?? "none";
+    const [bunMajor = 0, bunMinor = 0] = bun.split(".").map(Number);
     out.push(
-        node >= 26
-            ? { level: "ok", message: `Node ${process.versions.node}` }
+        bunMajor > 1 || (bunMajor === 1 && bunMinor >= 5)
+            ? { level: "ok", message: `Bun ${bun}` }
             : {
                   level: "error",
-                  message: `Node 26+ required (found ${process.versions.node}); run \`mise install\``,
-                  docs: `${TS}#node-version`,
+                  message: `Bun 1.5+ required (found ${bun}); run \`mise install\``,
+                  docs: `${TS}#bun-version`,
               },
     );
-    for (const tool of ["pnpm", "task"]) {
-        const v = await toolOutput(tool, ["--version"]);
-        out.push(
-            v !== null
-                ? { level: "ok", message: `${tool} ${v.split(/\r?\n/)[0]}` }
-                : {
-                      level: "error",
-                      message: `${tool} not found on PATH; run \`mise install\``,
-                      docs: `${TS}#tool-missing`,
-                  },
-        );
-    }
+    const mise = await toolOutput("mise", ["--version"]);
+    out.push(
+        mise !== null
+            ? { level: "ok", message: `mise ${mise.split(/\r?\n/)[0]}` }
+            : {
+                  level: "error",
+                  message: "mise not found on PATH; install it from https://mise.jdx.dev",
+                  docs: `${TS}#tool-missing`,
+              },
+    );
     const sha = process.env["PAKKU_SHA256"];
     const jar = join(root, "pakku.jar");
     if (!sha) {
         out.push({
             level: "warn",
-            message: "PAKKU_SHA256 not set; skipping pakku.jar check (run via `task doctor`)",
+            message: "PAKKU_SHA256 not set; skipping pakku.jar check (run via `mise run doctor`)",
             docs: `${TS}#setup-env`,
         });
     } else if (!existsSync(jar)) {
         out.push({
             level: "error",
-            message: "pakku.jar is missing; run `task setup`",
+            message: "pakku.jar is missing; run `mise run setup`",
             docs: `${TS}#pakku-jar`,
         });
     } else if (await verifySha256(jar, sha)) {
@@ -223,7 +222,8 @@ async function toolChecks(root: string): Promise<Finding[]> {
     } else {
         out.push({
             level: "error",
-            message: "pakku.jar hash differs from the pinned one; run `task setup` to re-download",
+            message:
+                "pakku.jar hash differs from the pinned one; run `mise run setup` to re-download",
             docs: `${TS}#pakku-jar`,
         });
     }
@@ -239,7 +239,8 @@ function prismCheck(root: string, lock: PakkuLock): Finding {
         ? { level: "ok", message: "Prism mmc-pack.json matches pakku-lock.json" }
         : {
               level: "warn",
-              message: "Prism mmc-pack.json differs from pakku-lock.json; run `task prism:sync`",
+              message:
+                  "Prism mmc-pack.json differs from pakku-lock.json; run `mise run prism:sync`",
               docs: `${TS}#prism-out-of-sync`,
           };
 }

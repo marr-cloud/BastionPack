@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Use this when a `task` command printed an error with a `docs:` link, or something in the pack misbehaves. Every error from the scripts links to a section below. Start with `task doctor`: it checks your tools, `pakku.jar`, the Prism instance, mod sides and override paths in one go.
+Use this when a `mise run` command printed an error with a `docs:` link, or something in the pack misbehaves. Every error from the scripts links to a section below. Start with `mise run doctor`: it checks your tools, `pakku.jar`, the Prism instance, mod sides and override paths in one go.
 
 Each entry is symptom, cause, fix.
 
@@ -8,33 +8,33 @@ Each entry is symptom, cause, fix.
 
 ### Tool missing
 
-- Symptom: `<tool> was not found`, `<tool> not found on PATH`, or `task --list-all --json` failed during `task check`.
-- Cause: a required program (java, node, pnpm, task, git, docker) is not installed or not on `PATH`.
-- Fix: run `mise install` in the repo (the toolchain is pinned in `mise.toml`), open a new terminal, then `task doctor`. Docker is separate: install Docker Desktop for the `server:` tasks.
+- Symptom: `<tool> was not found`, `<tool> not found on PATH`, or `mise tasks ls --json` failed during `mise run check`.
+- Cause: a required program (java, bun, mise, git, docker) is not installed or not on `PATH`, or mise does not trust this folder yet (`mise.toml` defines tasks, so mise asks once per clone).
+- Fix: run `mise trust` and then `mise install` in the repo (the toolchain is pinned in `mise.toml`), open a new terminal, then `mise run doctor`. Docker is separate: install Docker Desktop for the `server:` tasks.
 
 ### Java version
 
 - Symptom: `Java 21+ is required` or `Java 21+ required (found …)`.
 - Cause: an older or missing JDK is first on `PATH`.
-- Fix: `mise install`, new terminal, `task doctor`. Pakku needs Java 21.
+- Fix: `mise install`, new terminal, `mise run doctor`. Pakku needs Java 21.
 
-### Node version
+### Bun version
 
-- Symptom: `Node 26+ required`.
-- Cause: the scripts run TypeScript directly through Node 26.
-- Fix: `mise install`, new terminal, `task doctor`.
+- Symptom: `Bun 1.5+ required`.
+- Cause: the scripts are TypeScript run directly by the Bun pinned in `mise.toml`; an older one is first on `PATH`.
+- Fix: `mise install`, new terminal, `mise run doctor`.
 
-### Pnpm install
+### Bun install
 
-- Symptom: `pnpm install failed` during `task setup`.
-- Cause: no network, a registry outage, or `pnpm-lock.yaml` out of sync with `package.json`.
-- Fix: read the pnpm output above, check your network, and re-run `task setup`. If the lockfile is out of sync, run `pnpm install` once and commit `pnpm-lock.yaml`.
+- Symptom: `bun install failed` during `mise run setup`.
+- Cause: no network, a registry outage, or `bun.lock` out of sync with `package.json`.
+- Fix: read the bun output above, check your network, and re-run `mise run setup`. If the lockfile is out of sync, run `bun install` once and commit `bun.lock`.
 
 ### Setup env
 
 - Symptom: `PAKKU_VERSION is not set` / `PAKKU_SHA256 not set`.
-- Cause: the script was run with `node scripts/...` instead of through `task`. The pinned Pakku version and SHA-256 live in the `Taskfile.yml` vars.
-- Fix: run `task setup` or `task doctor`.
+- Cause: the script was run with `bun scripts/...` instead of `mise run`. The pinned Pakku version and SHA-256 live in the `[env]` section of `mise.toml`.
+- Fix: run `mise run setup` or `mise run doctor`.
 
 ### Repo root not found
 
@@ -46,37 +46,37 @@ Each entry is symptom, cause, fix.
 
 - Symptom: `git config core.hooksPath failed`.
 - Cause: the folder is not a git checkout (for example a downloaded zip).
-- Fix: use a `git clone`, then `task hooks:install`.
+- Fix: use a `git clone`, then `mise run setup`.
 
 ## Pakku
 
 ### Pakku missing
 
 - Symptom: `pakku.jar not found`.
-- Cause: `pakku.jar` is not committed; `task setup` downloads it.
-- Fix: `task setup`.
+- Cause: `pakku.jar` is not committed; `mise run setup` downloads it.
+- Fix: `mise run setup`.
 
 ### Pakku jar
 
-- Symptom: `pakku.jar is missing` or `pakku.jar hash differs from the pinned one` (from `task doctor`).
-- Cause: the file is absent, partial, or a different Pakku version than the one pinned in `Taskfile.yml`.
-- Fix: `task setup` re-downloads and verifies it.
+- Symptom: `pakku.jar is missing` or `pakku.jar hash differs from the pinned one` (from `mise run doctor`).
+- Cause: the file is absent, partial, or a different Pakku version than the one pinned in `mise.toml`.
+- Fix: `mise run setup` re-downloads and verifies it.
 
 ### Pakku download
 
 - Symptom: `Failed to download Pakku`.
 - Cause: no network, a proxy, or GitHub is unreachable.
-- Fix: check the connection and retry `task setup`. The URL is in the error.
+- Fix: check the connection and retry `mise run setup`. The URL is in the error.
 
 ### Pakku checksum
 
 - Symptom: `pakku.jar checksum mismatch`.
 - Cause: the download was corrupted, or the release asset no longer matches `PAKKU_SHA256`.
-- Fix: retry `task setup`. If it persists, do not bypass it: verify the asset and update `PAKKU_VERSION` and `PAKKU_SHA256` together in `Taskfile.yml`.
+- Fix: retry `mise run setup`. If it persists, do not bypass it: verify the asset and update `PAKKU_VERSION` and `PAKKU_SHA256` together in `mise.toml`.
 
 ### Pakku fetch
 
-- Symptom: `pakku fetch failed` during `task setup`.
+- Symptom: `pakku fetch failed` during `mise run setup`.
 - Cause: a mod file could not be downloaded (network, removed version, or a CurseForge-sourced mod without an API key).
 - Fix: read the Pakku output above the error. Retry. For CurseForge-only mods see [mod-not-on-modrinth](guides/mod-not-on-modrinth.md).
 
@@ -84,25 +84,25 @@ Each entry is symptom, cause, fix.
 
 - Symptom: `pakku-lock.json has no Minecraft version or loader`.
 - Cause: the lock was edited by hand or damaged by a merge.
-- Fix: `git checkout pakku-lock.json`, then re-apply your changes with `task mods:add` / `task mods:rm`. See [lockfile-merge-conflict](guides/lockfile-merge-conflict.md).
+- Fix: `git checkout pakku-lock.json`, then re-apply your changes with `mise run mods:add` / `mise run mods:rm`. See [lockfile-merge-conflict](guides/lockfile-merge-conflict.md).
 
 ### Pakku config invalid
 
 - Symptom: `pakku.json` is unreadable, not valid JSON, or has an unexpected shape.
 - Cause: a hand-edit left a syntax error (trailing comma, missing quote) or a wrong field type.
-- Fix: restore it with `git checkout pakku.json` or fix the JSON, then `task doctor`.
+- Fix: restore it with `git checkout pakku.json` or fix the JSON, then `mise run doctor`.
 
 ### Mods usage
 
 - Symptom: a `mods:` task prints a usage error.
 - Cause: missing `--` before the arguments, or no slug given.
-- Fix: `task mods:add -- sodium`. Use `task mods:find -- <query>` to look up slugs.
+- Fix: `mise run mods:add sodium`. Use `mise run mods:find <query>` to look up slugs.
 
 ### Mods pakku failed
 
 - Symptom: `pakku add … failed`, `pakku diff failed`, or a failure "after changing the lock".
 - Cause: unknown slug, no version for Minecraft 1.21.1 + NeoForge, or a dependency problem.
-- Fix: read the Pakku output above the error and check the slug with `task mods:find`. If the lock changed, review the printed diff; undo with `git checkout pakku-lock.json pakku.json`.
+- Fix: read the Pakku output above the error and check the slug with `mise run mods:find`. If the lock changed, review the printed diff; undo with `git checkout pakku-lock.json pakku.json`.
 
 ### Stale config project
 
@@ -118,47 +118,47 @@ Each entry is symptom, cause, fix.
 
 ### Crash Assistant creators
 
-- Symptom: `task doctor` warns that Crash Assistant `modpack_creators` is empty or CHANGE_ME.
+- Symptom: `mise run doctor` warns that Crash Assistant `modpack_creators` is empty or CHANGE_ME.
 - Cause: the shipped placeholder was never replaced. With an empty list the mod adds whoever launches the game as a creator, which breaks the added/removed mods diff in crash reports.
-- Fix: run `task init`, or put your Minecraft nickname in `modpack_creators` in `config/crash_assistant/config.toml`.
+- Fix: run `mise run init`, or put your Minecraft nickname in `modpack_creators` in `config/crash_assistant/config.toml`.
 
 ### Crash Assistant help link
 
-- Symptom: `task doctor` warns that Crash Assistant `help_link` is CHANGE_ME.
+- Symptom: `mise run doctor` warns that Crash Assistant `help_link` is CHANGE_ME.
 - Cause: the placeholder was never replaced, so the help button opens the NeoForge Discord instead of your support page.
-- Fix: run `task init`, or set `help_link` (starting with `https://`) in `config/crash_assistant/config.toml`.
+- Fix: run `mise run init`, or set `help_link` (starting with `https://`) in `config/crash_assistant/config.toml`.
 
 ### Doctor check failed
 
-- Symptom: `task doctor` reports `<name> check failed` or `check skipped`.
+- Symptom: `mise run doctor` reports `<name> check failed` or `check skipped`.
 - Cause: that check could not run (unreadable `pakku.json` / `pakku-lock.json`, or an unexpected error).
-- Fix: read the message; usually `git checkout pakku-lock.json pakku.json` or `task setup`. Run `BASTION_DEBUG=1 task doctor` for a stack trace.
+- Fix: read the message; usually `git checkout pakku-lock.json pakku.json` or `mise run setup`. Run `BASTION_DEBUG=1 mise run doctor` for a stack trace.
 
 ## Build and release
 
 ### Export failed
 
 - Symptom: `pakku … failed` during build, or `pakku export finished but produced no .mrpack`.
-- Cause: Pakku could not fetch or export (bad `pakku.json`, missing files, network). `task build` runs `pakku fetch` first, because export silently drops GitHub-hosted mods whose jars were never downloaded.
-- Fix: read the Pakku output above the error, run `task doctor`, then `task build`.
+- Cause: Pakku could not fetch or export (bad `pakku.json`, missing files, network). `mise run build` runs `pakku fetch` first, because export silently drops GitHub-hosted mods whose jars were never downloaded.
+- Fix: read the Pakku output above the error, run `mise run doctor`, then `mise run build`.
 
 ### Version detect
 
-- Symptom: `git … failed` during `task build`.
+- Symptom: `git … failed` during `mise run build`.
 - Cause: not a git checkout, or no commits yet.
-- Fix: pass the version explicitly: `task build VERSION=0.1.0`.
+- Fix: pass the version explicitly: `mise run build --version 0.1.0`.
 
 ### Invalid version
 
-- Symptom: `… is not a valid semver` / `not a valid version` / `Missing version`.
+- Symptom: `… is not a valid semver` / `not a valid version` / `Missing version` / `Unknown build argument`.
 - Cause: versions are `MAJOR.MINOR.PATCH` with an optional `-prerelease`, no leading `v`.
-- Fix: for example `task release -- 1.2.0` or `task build VERSION=1.0.0-beta.1`.
+- Fix: for example `mise run release 1.2.0` or `mise run build --version 1.0.0-beta.1`.
 
 ### Mrpack invalid
 
 - Symptom: `Cannot read … as an .mrpack`, `has no modrinth.index.json`, or `declares no known mod loader`.
 - Cause: a truncated or stale build.
-- Fix: delete `build/`, then `task build`.
+- Fix: delete `build/`, then `mise run build`.
 
 ### Release branch
 
@@ -194,11 +194,11 @@ Each entry is symptom, cause, fix.
 
 - Symptom: `Local main is behind or diverged from origin/main`.
 - Cause: someone (often the weekly mod-update PR) changed `main`.
-- Fix: `git pull --rebase`, then `task release -- x.y.z` again.
+- Fix: `git pull --rebase`, then `mise run release x.y.z` again.
 
 ### Release git failed
 
-- Symptom: `git … failed` during `task release`.
+- Symptom: `git … failed` during `mise run release`.
 - Cause: a git command failed (no remote, no push rights, tag clash). The git message is in the hint.
 - Fix: fix the cause. If the release commit or tag was already created locally, inspect with `git log -3` and `git tag`, and delete the local tag/commit before retrying.
 
@@ -206,13 +206,13 @@ Each entry is symptom, cause, fix.
 
 - Symptom: `--out needs a file path` or `not a valid release version`.
 - Cause: `scripts/release-notes.ts` was called wrongly (normally only CI calls it).
-- Fix: `node scripts/release-notes.ts <version> [--out <file>]`.
+- Fix: `bun scripts/release-notes.ts <version> [--out <file>]`.
 
 ### Summary diff failed
 
-- Symptom: `pakku diff failed` in the CI job summary.
+- Symptom: `pakku diff failed` while writing the release notes.
 - Cause: the previous tag's lock could not be read or Pakku was not set up.
-- Fix: the summary falls back gracefully; locally `task setup` and retry.
+- Fix: the notes say the mod diff is unavailable and the release continues; locally `mise run setup` and retry.
 
 ## Publishing to Modrinth
 
@@ -220,25 +220,25 @@ Each entry is symptom, cause, fix.
 
 - Symptom: the release workflow warns "Modrinth upload failed, but the GitHub Release already exists".
 - Cause: a Modrinth error (token, project id, outage). The GitHub Release is unaffected.
-- Fix: re-run the job (versions already on Modrinth are skipped), or locally: `task build VERSION=x.y.z` then `task publish:modrinth -- --version x.y.z`. See [first-modrinth-release](guides/first-modrinth-release.md).
+- Fix: re-run the job (versions already on Modrinth are skipped), or locally: `mise run build --version x.y.z` then `mise run publish:modrinth --version x.y.z`. See [first-modrinth-release](guides/first-modrinth-release.md).
 
 ### Publish usage
 
 - Symptom: `Unknown argument` or `No version given and no release tag found`.
 - Cause: bad flags.
-- Fix: `task publish:modrinth -- [--dry-run] [--skip-existing] [--version x.y.z]`.
+- Fix: `mise run publish:modrinth [--dry-run] [--skip-existing] [--version x.y.z]`.
 
 ### Publish mrpack missing
 
 - Symptom: `No .mrpack found in build/modrinth` or more than one.
 - Cause: nothing built yet, or stale files from older builds.
-- Fix: clear `build/modrinth/`, then `task build VERSION=x.y.z`.
+- Fix: clear `build/modrinth/`, then `mise run build --version x.y.z`.
 
 ### Publish version mismatch
 
 - Symptom: `The built pack is a, not b`.
 - Cause: the `.mrpack` was built with another version than the one you are publishing.
-- Fix: `task build VERSION=x.y.z`, then publish again.
+- Fix: `mise run build --version x.y.z`, then publish again.
 
 ### Publish version exists
 
@@ -266,15 +266,15 @@ Each entry is symptom, cause, fix.
 
 ### Modrinth unreachable
 
-- Symptom: `Can't reach Modrinth` (requests time out after 15 s), or `Modrinth side check skipped` in `task doctor`.
+- Symptom: `Can't reach Modrinth` (requests time out after 15 s), or `Modrinth side check skipped` in `mise run doctor`.
 - Cause: network, proxy or outage.
-- Fix: check your connection; `task doctor` still works offline, minus the side check.
+- Fix: check your connection; `mise run doctor` still works offline, minus the side check.
 
 ### Modrinth request failed
 
 - Symptom: `Modrinth request failed (HTTP 4xx)`.
 - Cause: wrong project slug/id or bad parameters.
-- Fix: for publishing check `MODRINTH_PROJECT_ID` (the id, not the slug); for `task mods:find` check the query.
+- Fix: for publishing check `MODRINTH_PROJECT_ID` (the id, not the slug); for `mise run mods:find` check the query.
 
 ## GitHub Actions
 
@@ -288,9 +288,9 @@ Each entry is symptom, cause, fix.
 
 ### Prism layout
 
-- Symptom: `task setup:prism` refuses to run.
+- Symptom: `mise run setup:prism` refuses to run.
 - Cause: the clone is not at `<Prism>/instances/<name>/minecraft`.
-- Fix: clone into that exact place (see [getting-started](getting-started.md)). Close Prism first, then `task setup:prism`.
+- Fix: clone into that exact place (see [getting-started](getting-started.md)). Close Prism first, then `mise run setup:prism`.
 
 ### Prism lock
 
@@ -302,7 +302,7 @@ Each entry is symptom, cause, fix.
 
 - Symptom: `Prism mmc-pack.json differs from pakku-lock.json`.
 - Cause: Minecraft or NeoForge changed in the lock but the instance still has the old versions.
-- Fix: close Prism, `task prism:sync`.
+- Fix: close Prism, `mise run prism:sync`.
 
 ## Server
 
@@ -322,7 +322,7 @@ Each entry is symptom, cause, fix.
 
 - Symptom: the player sees "Failed to verify username!" and the server log says `tried to join with an invalid session`.
 - Cause: the launcher and the server use different auth servers, typically an Ely.by launcher against a server that checks Mojang.
-- Fix: set `AUTH_SERVER=ely.by` in `server/.env` and run `task server:up`. See [Ely.by and other auth servers](guides/local-server-docker.md#elyby-and-other-auth-servers).
+- Fix: set `AUTH_SERVER=ely.by` in `server/.env` and run `mise run server:up`. If you moved to a Microsoft account, empty `AUTH_SERVER` instead. See [alternative-accounts](guides/alternative-accounts.md).
 
 ### Auth server invalid
 
@@ -333,53 +333,53 @@ Each entry is symptom, cause, fix.
 ### Authlib download
 
 - Symptom: `Failed to download authlib-injector`, or `AUTHLIB_VERSION / AUTHLIB_SHA256 are not set`.
-- Cause: no network or GitHub unreachable; or the script was run without the Taskfile pins.
-- Fix: check the connection and retry `task server:up` (do not call `scripts/server.ts` directly).
+- Cause: no network or GitHub unreachable; or the script was run without the `mise.toml` pins.
+- Fix: check the connection and retry `mise run server:up` (do not call `scripts/server.ts` directly).
 
 ### Authlib checksum
 
 - Symptom: `authlib-injector.jar checksum mismatch`.
 - Cause: a corrupted download, or the release asset no longer matches `AUTHLIB_SHA256`.
-- Fix: retry `task server:up`. If it persists, verify the asset and update `AUTHLIB_VERSION` and `AUTHLIB_SHA256` together in `Taskfile.yml`.
+- Fix: retry `mise run server:up`. If it persists, verify the asset and update `AUTHLIB_VERSION` and `AUTHLIB_SHA256` together in `mise.toml`.
 
 ### Server usage
 
 - Symptom: `Unknown server command`.
 - Cause: script called directly with a wrong command.
-- Fix: use `task server:up`, `server:down`, `server:logs`, `server:update`.
+- Fix: use `mise run server:up`, `server:down`, `server:logs`, `server:update`.
 
 ### Server smoke failed
 
 - Symptom: `Server smoke test failed: … before it was ready`, with the last log lines.
 - Cause: usually a mod that cannot load on a dedicated server (client-only mod with the wrong side), a missing dependency, or too little memory. A transient installer download error can also cause it.
-- Fix: read the log tail and crash report in the output. If a mod is client-only, fix its `side` ([wrong-mod-side](guides/wrong-mod-side.md)). Then `task build` and `task server:smoke`. Re-run once for network errors.
+- Fix: read the log tail and crash report in the output. If a mod is client-only, fix its `side` ([wrong-mod-side](guides/wrong-mod-side.md)). Then `mise run build` and `mise run server:smoke`. Re-run once for network errors.
 
 ## Init and docs
 
 ### Init invalid input
 
-- Symptom: `task init` rejects a name, author, description or slug.
+- Symptom: `mise run init` rejects a name, author, description or slug.
 - Cause: empty, multi-line, or an invalid Modrinth slug.
-- Fix: re-run `task init` with valid values (see the message for the rule).
+- Fix: re-run `mise run init` with valid values (see the message for the rule).
 
 ### Init already initialized
 
 - Symptom: `This repository is already initialized as "…"`.
 - Cause: `pakku.json` no longer has the template name.
-- Fix: nothing to do; to redo it on purpose use `task init -- --force`.
+- Fix: nothing to do; to redo it on purpose use `mise run init --force`.
 
 ### Init failed
 
 - Symptom: `init failed partway`.
 - Cause: a file write failed midway.
-- Fix: follow the hint: re-run `task init` (nothing changed yet) or `task init -- --force`.
+- Fix: follow the hint: re-run `mise run init` (nothing changed yet) or `mise run init --force`.
 
 ### Docs check failed
 
-- Symptom: `task check` reports `docs check found N problem(s)`.
+- Symptom: `mise run check` reports `docs check found N problem(s)`.
 - Cause: a broken relative link, a `task <name>` that does not exist, a troubleshooting anchor referenced by a script or workflow but missing here, or a page missing its "Use this when" opening or "Verify it worked" section.
 - Fix: fix each listed line. When you add a new error with `docs: …#some-anchor`, add a heading here whose text slugs to `some-anchor` (lowercase, spaces to `-`, punctuation dropped).
 
 ## Verify it worked
 
-Run `task doctor`: no `error` lines and the original command succeeds. For docs, `task check` passes.
+Run `mise run doctor`: no `error` lines and the original command succeeds. For docs, `mise run check` passes.

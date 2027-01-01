@@ -42,9 +42,7 @@ jobs:
                   restore-keys: |
                       pakku-${{ runner.os }}-
 
-            - run: pnpm install --frozen-lockfile
-
-            - run: task setup
+            - run: mise run setup
 
             - name: Update all mods
               timeout-minutes: 10
@@ -66,13 +64,13 @@ jobs:
 
             - name: Build pack
               if: steps.changes.outputs.changed == 'true'
-              run: task build
+              run: mise run build
 
             - name: Server smoke test
               id: smoke
               if: steps.changes.outputs.changed == 'true'
               continue-on-error: true
-              run: task server:smoke
+              run: mise run server:smoke
               timeout-minutes: 20
 
             - name: Write PR body

@@ -8,11 +8,11 @@ export async function installDependencies(
     root: string,
     runner: InstallRunner = run,
 ): Promise<void> {
-    const r = await runner("pnpm", ["install", "--frozen-lockfile"], { cwd: root, inherit: true });
+    const r = await runner("bun", ["install", "--frozen-lockfile"], { cwd: root, inherit: true });
     if (r.code !== 0) {
-        throw new BastionError(`pnpm install failed (exit ${r.code})`, {
-            hint: "see the pnpm output above; check your network, then re-run `task setup`",
-            docs: "docs/troubleshooting.md#pnpm-install",
+        throw new BastionError(`bun install failed (exit ${r.code})`, {
+            hint: "see the bun output above; check your network, then re-run `mise run setup`",
+            docs: "docs/troubleshooting.md#bun-install",
         });
     }
 }

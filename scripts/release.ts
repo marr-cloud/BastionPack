@@ -37,7 +37,7 @@ async function step(
     });
 }
 
-const USAGE = "usage: task release -- x.y.z";
+const USAGE = "usage: mise run release x.y.z";
 
 /** The only accepted argument is the version; anything else must not start a release. */
 export function parseReleaseArgs(args: string[]): string {

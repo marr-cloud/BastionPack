@@ -1,5 +1,120 @@
 [tools]
 java = "temurin-21"
-node = "26"
-pnpm = "12.15.0"
-task = "3.54.0"
+bun = "1.5.0"
+
+# Pinned downloads: change a version and its SHA-256 together.
+[env]
+PAKKU_VERSION = "1.5.0"
+PAKKU_SHA256 = "4fdbd8423698b59d19d71195dcde1b65da6432b6d67ea38fc74aefd9062aa201"
+AUTHLIB_VERSION = "1.2.8"
+AUTHLIB_SHA256 = "9c7f4343e6c82034958ffb48c14a2cb0c85928be7283103ce17da00c6d5a7b10"
+
+# Arguments after the task name go to the script: mise run mods:add create
+# (raw_args lets --help reach the script too, which prints its usage).
+
+[tasks.setup]
+description = "Install dependencies, download the pinned Pakku, fetch mods and enable git hooks"
+run = "bun scripts/setup.ts"
+
+[tasks.init]
+raw_args = true
+description = "Turn this template into your pack (names, README, changelog): init [--name N --author A --description D --modrinth-slug S --creators NICKS --help-link URL --force]"
+interactive = true
+run = "bun scripts/init.ts"
+
+[tasks.doctor]
+description = "Diagnose the environment and the pack (tools, pakku.jar, Prism, mod sides, overrides)"
+run = "bun scripts/doctor.ts"
+
+[tasks.build]
+raw_args = true
+description = "Build the .mrpack (dev version by default): build [--version x.y.z] [--serverpack]"
+run = "bun scripts/build.ts"
+
+[tasks.check]
+description = "Check formatting, lint, types and docs"
+run = [
+    "bun --bun run oxfmt --check",
+    'bun --bun run oxlint --ignore-pattern "oxlint-plugin/fixtures/**"',
+    "bun --bun run tsc --noEmit",
+    "bun scripts/check-docs.ts",
+]
+
+[tasks.fix]
+description = "Apply formatting and lint fixes"
+run = [
+    "bun --bun run oxfmt",
+    'bun --bun run oxlint --fix --ignore-pattern "oxlint-plugin/fixtures/**"',
+]
+
+[tasks.test]
+description = "Run script and lint-plugin tests"
+run = "bun test scripts oxlint-plugin"
+
+[tasks."check:types"]
+description = "Type-check KubeJS scripts against ProbeJS typings (opt-in, needs .probe/)"
+run = "bun --bun run tsc -p kubejs/jsconfig.json --noEmit --allowJs --checkJs"
+
+[tasks."setup:prism"]
+description = "Write instance.cfg and mmc-pack.json for this Prism instance (clone must be in <Prism>/instances/<name>/minecraft)"
+run = "bun scripts/prism.ts setup"
+
+[tasks."prism:sync"]
+description = "Rewrite only mmc-pack.json from pakku-lock.json (after a Minecraft/NeoForge bump)"
+run = "bun scripts/prism.ts sync"
+
+[tasks."mods:find"]
+raw_args = true
+description = "Search Modrinth for mods compatible with this pack: mods:find <query>"
+run = "bun scripts/mods.ts find"
+
+[tasks."mods:add"]
+raw_args = true
+description = "Add mods (Pakku) and show the lock diff: mods:add <slug...>"
+interactive = true
+run = "bun scripts/mods.ts add"
+
+[tasks."mods:rm"]
+raw_args = true
+description = "Remove mods (Pakku) and show the lock diff: mods:rm <slug...>"
+interactive = true
+run = "bun scripts/mods.ts rm"
+
+[tasks."mods:update"]
+raw_args = true
+description = "Update all mods, or only the given ones: mods:update [slug...]"
+interactive = true
+run = "bun scripts/mods.ts update"
+
+[tasks.release]
+raw_args = true
+description = "Cut a release (validate, promote the changelog, commit, tag and push): release x.y.z"
+run = "bun scripts/release.ts"
+
+[tasks."publish:modrinth"]
+raw_args = true
+description = "Upload the built .mrpack to Modrinth (reads .env): publish:modrinth [--dry-run] [--version x.y.z]"
+run = "bun scripts/publish-modrinth.ts"
+
+[tasks."server:up"]
+raw_args = true
+description = "Build the dev pack and start the local server + playit (needs server/.env): server:up [--env-pack]"
+run = "bun scripts/server.ts up"
+
+[tasks."server:down"]
+description = "Stop the local server and playit"
+run = "bun scripts/server.ts down"
+
+[tasks."server:logs"]
+description = "Follow the server logs"
+interactive = true
+run = "bun scripts/server.ts logs"
+
+[tasks."server:update"]
+raw_args = true
+description = "Pull images and recreate the server with a forced modpack resync: server:update [--env-pack]"
+run = "bun scripts/server.ts update"
+
+[tasks."server:smoke"]
+description = "Boot a throwaway server from the built .mrpack and wait for the ready line"
+run = "bun scripts/smoke.ts"

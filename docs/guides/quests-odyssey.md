@@ -7,12 +7,12 @@ Odyssey Quests (formerly Heracles, MIT license) is on Modrinth for Minecraft 1.2
 ## Add it
 
 ```sh
-task mods:find -- odyssey
-task mods:add -- <slug-from-the-search>
-task doctor
+mise run mods:find odyssey
+mise run mods:add <slug-from-the-search>
+mise run doctor
 ```
 
-Check its `side` with `task doctor` (the mod is needed on both client and server).
+Check its `side` with `mise run doctor` (the mod is needed on both client and server).
 
 ## Author quests
 
@@ -20,4 +20,4 @@ Quest data lives in the mod's config folders. Edit it in game with the quest edi
 
 ## Verify it worked
 
-Launch the instance and open the quest book, then `task server:smoke` passes and the quests appear for a player on the server.
+Launch the instance and open the quest book, then `mise run server:smoke` passes and the quests appear for a player on the server.

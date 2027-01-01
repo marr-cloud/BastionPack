@@ -24,7 +24,7 @@ These help many packs but can break some mods, so test them in your pack before 
 
 ## Per-pack mods
 
-Not in the template because they are client-only visuals, alpha, or a matter of taste. Add them in your pack with `task mods:add -- <slug>` and run `task doctor`:
+Not in the template because they are client-only visuals, alpha, or a matter of taste. Add them in your pack with `mise run mods:add <slug>` and run `mise run doctor`:
 
 | Mod                                         | Slug                | Why it is not in the template                                                   |
 | ------------------------------------------- | ------------------- | ------------------------------------------------------------------------------- |
@@ -37,7 +37,7 @@ Not in the template because they are client-only visuals, alpha, or a matter of 
 
 - Lower render distance (8 to 10) and simulation distance (5 to 8).
 - Profile before guessing: run `/spark profiler` in game.
-- Many added mods raise startup time; remove what you do not need with `task mods:rm -- <slug>`.
+- Many added mods raise startup time; remove what you do not need with `mise run mods:rm <slug>`.
 - On integrated graphics keep graphics on "Fast" and turn off clouds and biome blend.
 
 ## Verify it worked

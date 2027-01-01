@@ -10,7 +10,7 @@ function requireEnv(name: string): string {
     const v = process.env[name];
     if (!v) {
         throw new BastionError(`${name} is not set`, {
-            hint: "run via `task setup` (the Taskfile provides the pinned values)",
+            hint: "run via `mise run setup` (mise.toml provides the pinned values)",
             docs: "docs/troubleshooting.md#setup-env",
         });
     }
@@ -31,7 +31,7 @@ main(async () => {
     console.log(`java: ${major}`);
 
     await installDependencies(root);
-    console.log("pnpm install: ok");
+    console.log("bun install: ok");
 
     const version = requireEnv("PAKKU_VERSION");
     const state = await ensurePakku({

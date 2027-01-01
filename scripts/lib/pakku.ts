@@ -23,9 +23,9 @@ export async function ensurePakku(opts: EnsurePakkuOptions): Promise<"present" |
         sha256: opts.sha256,
         label: "Pakku",
         fileName: "pakku.jar",
-        retryHint: "check your network connection and retry `task setup`",
+        retryHint: "check your network connection and retry `mise run setup`",
         checksumHint:
-            "re-run `task setup`; if it persists the release asset changed — check PAKKU_SHA256",
+            "re-run `mise run setup`; if it persists the release asset changed — check PAKKU_SHA256",
         downloadDocs: "docs/troubleshooting.md#pakku-download",
         checksumDocs: "docs/troubleshooting.md#pakku-checksum",
         fetchImpl: opts.fetchImpl,
@@ -41,7 +41,7 @@ export async function pakku(
     const jar = join(root, "pakku.jar");
     if (!existsSync(jar)) {
         throw new BastionError("pakku.jar not found", {
-            hint: "run `task setup`",
+            hint: "run `mise run setup`",
             docs: "docs/troubleshooting.md#pakku-missing",
         });
     }

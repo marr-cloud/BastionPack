@@ -19,7 +19,7 @@ import { run } from "./lib/exec.ts";
 
 const real = join(import.meta.dirname, "..");
 // These tests copy the template's own files as fixtures, so they only make sense before
-// `task init`; in a pack made from the template they are skipped.
+// `mise run init`; in a pack made from the template they are skipped.
 const initialized =
     JSON.parse(readFileSync(join(real, "pakku.json"), "utf8")).name !== "BastionPack";
 const templateTest = initialized ? test.skip : test;
@@ -38,8 +38,7 @@ beforeEach(() => {
         mkdirSync(join(root, f, ".."), { recursive: true });
         cpSync(join(real, f), join(root, f));
     }
-    mkdirSync(join(root, "docs/superpowers/plans"), { recursive: true });
-    writeFileSync(join(root, "docs/superpowers/plans/x.md"), "x");
+    mkdirSync(join(root, "docs"), { recursive: true });
     writeFileSync(join(root, "docs/getting-started.md"), "g");
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
@@ -62,7 +61,6 @@ templateTest("applyInit rewrites everything for a name with spaces and apostroph
     assert.equal(cfg.description, 'A "cozy" pack');
     assert.equal(cfg.version, "0.0.0-dev");
     assert.deepEqual(cfg.overrides.slice(0, 1), ["config"]);
-    assert.equal(existsSync(join(root, "docs/superpowers")), false);
     assert.equal(existsSync(join(root, "docs/getting-started.md")), true);
     assert.equal(read("CHANGELOG.md"), freshChangelog());
     const inst = read(".pakku/prism-overrides/instance.cfg");
@@ -114,7 +112,6 @@ templateTest("invalid answers are rejected before touching anything", () => {
         assert.throws(() => applyInit(root, { ...answers, ...bad }), BastionError);
     }
     assert.equal(JSON.parse(read("pakku.json")).name, "BastionPack");
-    assert.equal(existsSync(join(root, "docs/superpowers")), true);
 });
 
 test("parseInitArgs reads flags", () => {

@@ -10,8 +10,8 @@ Remove JEI only if every recipe-adding mod in your pack has native EMI support, 
 
 ## Steps
 
-1. Add EMI: `task mods:add -- emi`
-2. Check sides: `task doctor` (EMI is client required, server optional).
+1. Add EMI: `mise run mods:add emi`
+2. Check sides: `mise run doctor` (EMI is client required, server optional).
 3. Launch once, open your inventory and confirm EMI's panel is there. If JEI's item list still shows next to it, hide it with JEI's overlay toggle (`Ctrl+O` by default).
 4. Ship the resulting configs (under `config/`) as overrides if you changed any.
 
@@ -19,4 +19,4 @@ Running both viewers costs some RAM and load time. On low-end packs, test the me
 
 ## Verify it worked
 
-Pressing `R` on an item opens EMI's recipe screen, recipes from your content mods (for example Create's mixing and pressing) appear there, and `task doctor` shows no side mismatch.
+Pressing `R` on an item opens EMI's recipe screen, recipes from your content mods (for example Create's mixing and pressing) appear there, and `mise run doctor` shows no side mismatch.

@@ -1,2 +1,2 @@
 #!/bin/sh
-exec task check:staged
+exec mise run check

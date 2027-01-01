@@ -4,7 +4,7 @@ import { run } from "../scripts/lib/exec.ts";
 import { repoRoot } from "../scripts/lib/paths.ts";
 
 const lint = (file: string) =>
-    run("pnpm", ["exec", "oxlint", "-c", ".oxlintrc.json", file], { cwd: repoRoot() });
+    run("bun", ["--bun", "run", "oxlint", "-c", ".oxlintrc.json", file], { cwd: repoRoot() });
 
 test("no-empty-recipe-remove reports event.remove({})", async () => {
     const r = await lint("oxlint-plugin/fixtures/empty-remove.js");

@@ -1,49 +1,10 @@
-import {
-    appendFileSync,
-    mkdirSync,
-    mkdtempSync,
-    readFileSync,
-    rmSync,
-    writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { BastionError, main } from "./lib/errors.ts";
-import { run, type RunResult } from "./lib/exec.ts";
-import { readConfig } from "./lib/lock.ts";
-import { readMrpackIndex } from "./lib/mrpack.ts";
-import { pakku } from "./lib/pakku.ts";
-import { repoRoot } from "./lib/paths.ts";
-import { previousReleaseTag } from "./lib/semver.ts";
-import { findMrpack } from "./publish-modrinth.ts";
+import { BastionError } from "./errors.ts";
+import { run, type RunResult } from "./exec.ts";
+import { pakku } from "./pakku.ts";
 
 const DOCS = "docs/troubleshooting.md";
-
-export type SummaryInput = {
-    name: string;
-    version: string;
-    mc: string;
-    loader: string;
-    modCount: number;
-    diff: string | null;
-};
-
-export function renderSummary(i: SummaryInput): string {
-    const lines = [
-        `## ${i.name} ${i.version}`,
-        "",
-        "| | |",
-        "| --- | --- |",
-        `| Minecraft | ${i.mc} |`,
-        `| Loader | ${i.loader} |`,
-        `| Mods | ${i.modCount} |`,
-        "",
-        "### Changes since the last release",
-        "",
-        i.diff === null ? "No previous release tag — this is the first build." : i.diff.trim(),
-        "",
-    ];
-    return lines.join("\n");
-}
 
 export type DiffDeps = {
     git: (args: string[]) => Promise<RunResult>;
@@ -79,7 +40,7 @@ export async function lockDiffSince(
         ]);
         if (d.code !== 0) {
             throw new BastionError(`pakku diff failed (exit ${d.code})`, {
-                hint: d.stderr.trim() || "run `task setup` and retry",
+                hint: d.stderr.trim() || "run `mise run setup` and retry",
                 docs: `${DOCS}#summary-diff-failed`,
             });
         }
@@ -112,31 +73,4 @@ export async function safeLockDiff(
         warn(`Mod diff unavailable: ${reason}`);
         return `Mod diff unavailable: ${reason}`;
     }
-}
-
-if (import.meta.main) {
-    main(async () => {
-        const root = repoRoot();
-        const index = await readMrpackIndex(findMrpack(root));
-        const config = readConfig(root);
-        const tags = (await run("git", ["tag", "--list"], { cwd: root })).stdout
-            .split(/\r?\n/)
-            .filter(Boolean);
-        const diff = await safeLockDiff(previousReleaseTag(tags), root);
-        const loader =
-            ["neoforge", "forge", "fabric-loader", "quilt-loader"].find(
-                (k) => index.dependencies[k],
-            ) ?? "unknown";
-        const md = renderSummary({
-            name: index.name || config.name,
-            version: index.versionId,
-            mc: index.dependencies["minecraft"] ?? "unknown",
-            loader,
-            modCount: index.files.length,
-            diff,
-        });
-        const target = process.env["GITHUB_STEP_SUMMARY"];
-        if (target) appendFileSync(target, md);
-        else console.log(md);
-    });
 }
