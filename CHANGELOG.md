@@ -10,6 +10,12 @@ All notable changes to this modpack are documented here. The format follows [Kee
 - **Breaking:** build and server options are flags: `mise run build --version x.y.z --serverpack` (was `VERSION=` and `SERVERPACK=true`) and `mise run server:up --env-pack` (was `SERVER_USE_ENV_PACK=true`). Unknown build arguments are an error instead of a silent dev build.
 - The local server uses playit agent 1.2.0 (was 1.0.8): plain logs in `docker logs` and a clean `docker stop`. Dependabot now also opens PRs for the pinned Docker images in `server/compose.yaml`.
 
+### Removed
+
+- `docs/superpowers/` (internal design notes) is no longer part of the template, and the folder is gitignored.
+- The CI job summary. The `.mrpack` is still uploaded as an artifact, and release notes still include the mod diff.
+- The `check:staged` and `hooks:install` tasks: use `check` and `setup`.
+
 ### Fixed
 
 - Packs made from the template no longer fail `task test` right after `task init`: the init tests use the template's own files as fixtures and now skip once the repo is initialized. CI also initializes a copy of the template and runs its checks and tests.

@@ -20,6 +20,10 @@ usercache.json
 usernamecache.json
 emi.json
 
+# Local design notes and agent scratch
+docs/superpowers/
+.superpowers/
+
 # Pakku
 build/
 !.pakku/

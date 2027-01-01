@@ -3,36 +3,10 @@ import { test } from "node:test";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { lockDiffSince, renderSummary, safeLockDiff } from "./summary.ts";
-import { BastionError } from "./lib/errors.ts";
+import { BastionError } from "./errors.ts";
+import { lockDiffSince, safeLockDiff } from "./lock-diff.ts";
 
-const base = {
-    name: "BastionPack",
-    version: "1.4.0+dev.abc1234",
-    mc: "1.21.1",
-    loader: "neoforge",
-};
 const res = (code: number, stdout = "", stderr = "") => ({ code, stdout, stderr });
-
-test("first build line when diff is null", () => {
-    const md = renderSummary({ ...base, modCount: 3, diff: null });
-    assert.match(md, /No previous release tag — this is the first build\./);
-});
-
-test("includes pack facts and mod count", () => {
-    const md = renderSummary({ ...base, modCount: 42, diff: null });
-    assert.match(md, /BastionPack/);
-    assert.match(md, /1\.4\.0\+dev\.abc1234/);
-    assert.match(md, /1\.21\.1/);
-    assert.match(md, /neoforge/);
-    assert.match(md, /\b42\b/);
-});
-
-test("renders the diff when present", () => {
-    const md = renderSummary({ ...base, modCount: 1, diff: "### Added\n- jei" });
-    assert.match(md, /### Added\n- jei/);
-    assert.doesNotMatch(md, /first build/);
-});
 
 function fixture(): string {
     const dir = mkdtempSync(join(tmpdir(), "bp-summary-"));
@@ -134,8 +108,6 @@ test("safeLockDiff turns a failure into a warning and a note", async () => {
     );
     assert.equal(out, "Mod diff unavailable: pakku diff failed (exit 1)");
     assert.deepEqual(warnings, [out]);
-    const md = renderSummary({ ...base, modCount: 1, diff: out });
-    assert.match(md, /Mod diff unavailable: pakku diff failed/);
 });
 
 test("safeLockDiff passes results through", async () => {

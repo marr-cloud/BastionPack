@@ -210,9 +210,9 @@ Each entry is symptom, cause, fix.
 
 ### Summary diff failed
 
-- Symptom: `pakku diff failed` in the CI job summary.
+- Symptom: `pakku diff failed` while writing the release notes.
 - Cause: the previous tag's lock could not be read or Pakku was not set up.
-- Fix: the summary falls back gracefully; locally `mise run setup` and retry.
+- Fix: the notes say the mod diff is unavailable and the release continues; locally `mise run setup` and retry.
 
 ## Publishing to Modrinth
 

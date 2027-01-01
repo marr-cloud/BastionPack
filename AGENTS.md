@@ -45,7 +45,7 @@ Run `mise tasks` for the live list. Details: `docs/reference/tasks.md`.
 - `docs/guides/`: one task per page (wrong mod side, CF-only mods, server, releases, KubeJS, performance, EMI).
 - `docs/reference/`: `tasks.md`, `workflows.md`, `configuration.md`, `pakku.md`.
 - **Pakku is not in Context7.** Use `docs/reference/pakku.md` (condensed) or https://juraj-hrivnak.github.io/Pakku/.
-- `docs/superpowers/` holds design history and is removed by `mise run init` in packs.
+- `docs/superpowers/` is gitignored: keep design notes and plans there, never commit them.
 
 ## Verify it worked
 

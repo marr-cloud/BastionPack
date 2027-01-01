@@ -37,11 +37,11 @@ jobs:
 
             - run: mise run test
 
-            # Template only (packs no longer have docs/superpowers): a pack fresh from `mise run init`
-            # must pass its own checks and tests.
+            # Template only (init renames the pack): a pack fresh from `mise run init` must pass its own
+            # checks and tests.
             - name: Initialized pack passes check and test
-              if: ${{ hashFiles('docs/superpowers/**') != '' }}
               run: |
+                  [ "$(jq -r .name pakku.json)" = "BastionPack" ] || exit 0
                   pack="$RUNNER_TEMP/pack"
                   cp -r . "$pack"
                   cd "$pack"
@@ -62,7 +62,3 @@ jobs:
             - name: Server smoke test
               run: mise run server:smoke
               timeout-minutes: 20
-
-            - name: Build summary
-              if: ${{ !cancelled() && hashFiles('build/modrinth/*.mrpack') != '' }}
-              run: bun scripts/summary.ts

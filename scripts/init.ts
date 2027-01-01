@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { freshChangelog } from "./lib/changelog.ts";
@@ -171,7 +171,6 @@ export function applyInit(
         writeFileSync(join(root, ".pakku/prism-overrides/instance.cfg"), instanceCfg);
         writeFileSync(join(root, "CHANGELOG.md"), freshChangelog());
         writeFileSync(join(root, "README.md"), renderReadme(a));
-        rmSync(join(root, "docs/superpowers"), { recursive: true, force: true });
         if (caConfig !== undefined) writeFileSync(caFile, caConfig);
 
         // Each pack gets its own Docker project, so its server never reuses another pack's world volume.

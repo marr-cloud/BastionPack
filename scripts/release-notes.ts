@@ -3,9 +3,9 @@ import { dirname, join, resolve } from "node:path";
 import { extractSection } from "./lib/changelog.ts";
 import { BastionError, main } from "./lib/errors.ts";
 import { run } from "./lib/exec.ts";
+import { safeLockDiff } from "./lib/lock-diff.ts";
 import { repoRoot } from "./lib/paths.ts";
 import { isSemver, previousReleaseTag } from "./lib/semver.ts";
-import { safeLockDiff } from "./summary.ts";
 
 const DOCS = "docs/troubleshooting.md";
 
