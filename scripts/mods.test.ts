@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { changeMods, parseModsArgs } from "./mods.ts";
@@ -106,6 +106,115 @@ test("pakku failure without lock change errors without diff", async () => {
             BastionError,
         );
         assert.deepEqual(calls, ["rm"]);
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+const KEY = { CURSEFORGE_API_KEY: "$2a$10$abc" };
+const withTarget = (target: string, ...slugs: string[]) =>
+    JSON.stringify({
+        ...JSON.parse(LOCK),
+        target,
+        projects: slugs.map((s) => ({
+            pakku_id: s,
+            type: "MOD",
+            slug: { curseforge: s },
+            name: { curseforge: s },
+            id: { curseforge: "123456" },
+            files: [],
+        })),
+    });
+const isKeyError = (e: unknown) =>
+    e instanceof BastionError && e.docs?.endsWith("#curseforge-key") === true;
+
+test("--cf without a slug is rejected", () => {
+    assert.throws(() => parseModsArgs(["add", "--cf"]), BastionError);
+});
+
+test("without a key, CurseForge work fails before Pakku runs", async () => {
+    const dir = fixture();
+    const calls: string[][] = [];
+    const deps = {
+        pakku: async (a: string[]) => (calls.push(a), res(0)),
+        log: () => {},
+        env: {},
+    };
+    try {
+        await assert.rejects(changeMods(dir, "add", ["--cf", "projecte"], deps), isKeyError);
+        writeFileSync(join(dir, "pakku-lock.json"), withTarget("multiplatform"));
+        await assert.rejects(changeMods(dir, "add", ["create"], deps), isKeyError);
+        await assert.rejects(changeMods(dir, "update", [], deps), isKeyError);
+        assert.deepEqual(calls, []);
+        await changeMods(dir, "rm", ["create"], deps); // removing needs no key
+        assert.equal(calls[0]?.[0], "rm");
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+test("add --cf switches the target once and adds each slug", async () => {
+    const dir = fixture();
+    const calls: string[] = [];
+    const lockFile = join(dir, "pakku-lock.json");
+    const deps = {
+        pakku: async (a: string[]) => {
+            calls.push(a.join(" "));
+            if (a.includes("set")) writeFileSync(lockFile, withTarget("multiplatform"));
+            if (a.includes("--cf")) writeFileSync(lockFile, withTarget("multiplatform", "a", "b"));
+            return res(0);
+        },
+        log: () => {},
+        env: KEY,
+    };
+    try {
+        await changeMods(dir, "add", ["--cf", "a", "b"], deps);
+        assert.deepEqual(calls.slice(0, 3), [
+            "-y set -t multiplatform",
+            "-y add prj --cf a",
+            "-y add prj --cf b",
+        ]);
+        calls.length = 0;
+        await changeMods(dir, "add", ["--cf", "a"], deps);
+        assert.equal(calls[0], "-y add prj --cf a");
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+test("add --cf that adds nothing is an error and restores the lock", async () => {
+    const dir = fixture();
+    const lockFile = join(dir, "pakku-lock.json");
+    try {
+        await assert.rejects(
+            changeMods(dir, "add", ["--cf", "typo"], {
+                // Pakku exits 0 even when it finds nothing.
+                pakku: async (a) => {
+                    if (a.includes("set")) writeFileSync(lockFile, withTarget("multiplatform"));
+                    return res(0);
+                },
+                log: () => {},
+                env: KEY,
+            }),
+            (e: unknown) => e instanceof BastionError && e.message.includes("typo"),
+        );
+        assert.equal(readFileSync(lockFile, "utf8"), LOCK);
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+test("add prj --cf on a Modrinth-only pack points to add --cf", async () => {
+    const dir = fixture();
+    try {
+        await assert.rejects(
+            changeMods(dir, "add", ["prj", "--cf", "x"], {
+                pakku: async () => res(0),
+                log: () => {},
+                env: KEY,
+            }),
+            (e: unknown) => e instanceof BastionError && /mods:add --cf/.test(e.hint ?? ""),
+        );
     } finally {
         rmSync(dir, { recursive: true, force: true });
     }

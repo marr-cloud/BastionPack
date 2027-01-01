@@ -5,7 +5,9 @@ import { BastionError, main } from "./lib/errors.ts";
 import { run } from "./lib/exec.ts";
 import { createModrinthClient, defaultUserAgent, type ModrinthClient } from "./lib/modrinth.ts";
 import { readMrpackIndex } from "./lib/mrpack.ts";
+import { readLock } from "./lib/lock.ts";
 import { repoRoot } from "./lib/paths.ts";
+import { assertShareable, findBundled, readPackContents } from "./lib/redistribution.ts";
 import { isPrerelease, isSemver, previousReleaseTag } from "./lib/semver.ts";
 
 const DOCS = "docs/troubleshooting.md";
@@ -170,11 +172,16 @@ export function findMrpack(root: string): string {
     return join(dir, files[0]!);
 }
 
-function parseArgs(argv: string[]): {
+export function parseArgs(argv: string[]): {
     dryRun: boolean;
     skipExisting: boolean;
     version?: string;
 } {
+    const invalid = (message: string) =>
+        new BastionError(message, {
+            hint: "usage: mise run publish:modrinth [--dry-run] [--skip-existing] [--version x.y.z]",
+            docs: `${DOCS}#publish-usage`,
+        });
     let dryRun = false;
     let skipExisting = false;
     let version: string | undefined;
@@ -182,14 +189,10 @@ function parseArgs(argv: string[]): {
         const a = argv[i]!;
         if (a === "--dry-run") dryRun = true;
         else if (a === "--skip-existing") skipExisting = true;
-        else if (a === "--version") version = argv[++i];
-        else if (a.startsWith("--version=")) version = a.slice("--version=".length);
-        else {
-            throw new BastionError(`Unknown argument: ${a}`, {
-                hint: "usage: mise run publish:modrinth [--dry-run] [--skip-existing] [--version x.y.z]",
-                docs: `${DOCS}#publish-usage`,
-            });
-        }
+        else if (a === "--version" || a.startsWith("--version=")) {
+            version = a === "--version" ? argv[++i] : a.slice("--version=".length);
+            if (!version || version.startsWith("--")) throw invalid("--version needs a value");
+        } else throw invalid(`Unknown argument: ${a}`);
     }
     return { dryRun, skipExisting, version };
 }
@@ -218,8 +221,13 @@ if (import.meta.main) {
             changelog = `Release ${version}`;
             console.log(`No CHANGELOG.md section for ${version}; using "${changelog}"`);
         }
+        const mrpack = findMrpack(root);
+        assertShareable(findBundled(readLock(root), await readPackContents(mrpack)), {
+            isPublic: true, // Modrinth always is, whatever the repository's visibility
+            allow: process.env["ALLOW_BUNDLED_CF_JARS"] === "true",
+        });
         await publishModrinth({
-            mrpack: findMrpack(root),
+            mrpack,
             version,
             projectId,
             token,

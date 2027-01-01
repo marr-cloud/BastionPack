@@ -3,10 +3,11 @@ import { join, matchesGlob } from "node:path";
 import { BastionError, main } from "./lib/errors.ts";
 import { run } from "./lib/exec.ts";
 import { parseJavaMajor } from "./lib/java.ts";
+import { findBlocked, needsCurseForgeKey, requireCurseForgeKey } from "./lib/curseforge.ts";
 import {
+    lockKeys,
     readConfig,
     readLock,
-    type LockProject,
     type PakkuConfig,
     type PakkuLock,
     type ProjectSide,
@@ -29,10 +30,6 @@ function expectedSide(mr: ModrinthProject): ProjectSide {
 
 const sideKnown = (mr: ModrinthProject) =>
     mr.client_side !== "unknown" && mr.server_side !== "unknown";
-
-function lockKeys(p: LockProject): string[] {
-    return [...Object.values(p.slug), ...Object.values(p.name), ...Object.values(p.id)];
-}
 
 export function compareSides(
     lock: PakkuLock,
@@ -112,6 +109,31 @@ export function checkConfigProjects(lock: PakkuLock, config: PakkuConfig): Findi
             message: `pakku.json projects."${k}" matches no mod in pakku-lock.json (stale entry?)`,
             docs: `${TS}#stale-config-project`,
         }));
+}
+
+export function checkCurseForge(
+    lock: PakkuLock,
+    config: PakkuConfig,
+    env: Record<string, string | undefined> = process.env,
+): Finding[] {
+    const findings: Finding[] = findBlocked(lock, config).map((slug) => ({
+        level: "error",
+        message: `${slug}: its author blocks redistribution, so it cannot be in the .mrpack`,
+        docs: `${TS}#mods-left-out`,
+    }));
+    if (needsCurseForgeKey(lock)) {
+        try {
+            requireCurseForgeKey(env);
+            findings.push({ level: "ok", message: "CurseForge API key is set" });
+        } catch (e) {
+            findings.push({
+                level: "warn",
+                message: `${(e as Error).message}; adding and updating mods needs it`,
+                docs: `${TS}#curseforge-key`,
+            });
+        }
+    }
+    return findings;
 }
 
 const CA_CONFIG = "config/crash_assistant/config.toml";
@@ -298,6 +320,7 @@ export async function runDoctor(root: string): Promise<Finding[]> {
     const l = lock;
     const c = config;
     findings.push(...(await safe("config projects", () => checkConfigProjects(l, c))));
+    findings.push(...(await safe("CurseForge", () => checkCurseForge(l, c))));
     findings.push(...(await safe("Crash Assistant", () => checkCrashAssistant(root, l))));
 
     const ids = l.projects

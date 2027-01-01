@@ -6,6 +6,7 @@ import { afterEach, beforeEach, test } from "node:test";
 import {
     checkConfigProjects,
     checkCrashAssistant,
+    checkCurseForge,
     compareSides,
     findDuplicateOverrides,
     parseCrashAssistantConfig,
@@ -214,4 +215,20 @@ test("Crash Assistant check is skipped without the mod or without the file", () 
     assert.deepEqual(checkCrashAssistant(root, lockOf(proj("sodium", "s1"))), []);
     rmSync(join(root, CA));
     assert.deepEqual(checkCrashAssistant(root, withCa), []);
+});
+
+test("checkCurseForge warns about a missing key and reports blocked mods", () => {
+    const cf = (slug: string, redistributable: boolean): LockProject => ({
+        ...proj(slug, "1"),
+        slug: { curseforge: slug },
+        files: [{ type: "curseforge", file_name: `${slug}.jar` }],
+        redistributable,
+    });
+    const lock = { ...lockOf(cf("ok", true), cf("blocked", false)), target: "multiplatform" };
+    const config = { name: "t", version: "0" };
+    const f = checkCurseForge(lock, config, {});
+    assert.ok(f.some((x) => x.level === "warn" && x.docs?.endsWith("#curseforge-key")));
+    assert.ok(f.some((x) => x.level === "error" && /\bblocked\b/.test(x.message)));
+    assert.ok(!f.some((x) => /\bok\b/.test(x.message)));
+    assert.deepEqual(checkCurseForge(lockOf(), config, {}), []);
 });

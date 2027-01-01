@@ -35,7 +35,7 @@ export async function ensurePakku(opts: EnsurePakkuOptions): Promise<"present" |
 
 export async function pakku(
     args: string[],
-    opts: { cwd?: string; inherit?: boolean } = {},
+    opts: { cwd?: string; inherit?: boolean; noInput?: boolean } = {},
 ): Promise<RunResult> {
     const root = repoRoot();
     const jar = join(root, "pakku.jar");
@@ -45,5 +45,5 @@ export async function pakku(
             docs: "docs/troubleshooting.md#pakku-missing",
         });
     }
-    return run("java", ["-jar", jar, ...args], { cwd: opts.cwd ?? root, inherit: opts.inherit });
+    return run("java", ["-jar", jar, ...args], { ...opts, cwd: opts.cwd ?? root });
 }

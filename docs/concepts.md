@@ -10,7 +10,7 @@ Use this when you need to understand how the pack's files relate before changing
 
 ## Target
 
-`pakku-lock.json` has a `target`: `modrinth` (default here), `curseforge` or `multiplatform`. With `modrinth`, `mise run build` produces a `.mrpack`. CurseForge is off by default; see [enable-curseforge](guides/enable-curseforge.md).
+`pakku-lock.json` has a `target`: `modrinth` (default here), `curseforge` or `multiplatform`. With `modrinth`, no CurseForge key is ever needed. The first `mise run mods:add --cf <slug>` switches it to `multiplatform`, which lets Pakku resolve and update CurseForge mods ([mod-not-on-modrinth](guides/mod-not-on-modrinth.md)). Either way `mise run build` produces one `.mrpack` for players and server.
 
 ## Sides
 

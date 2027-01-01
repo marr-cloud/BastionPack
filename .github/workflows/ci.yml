@@ -52,7 +52,16 @@ jobs:
 
             - run: mise run build
 
+            # A public repository must not hand out CurseForge jars packed inside the .mrpack.
+            - name: Check redistribution
+              id: share
+              env:
+                  REPO_PRIVATE: ${{ github.event.repository.private }}
+                  ALLOW_BUNDLED_CF_JARS: ${{ vars.ALLOW_BUNDLED_CF_JARS }}
+              run: bun scripts/check-redistribution.ts --report
+
             - name: Upload .mrpack
+              if: steps.share.outputs.shareable == 'true'
               uses: actions/upload-artifact@v7.0.2
               with:
                   name: mrpack

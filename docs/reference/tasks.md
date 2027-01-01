@@ -14,12 +14,12 @@ Use this when you need the exact name or arguments of a command. `mise tasks` is
 
 ## Mods
 
-| Task                          | Does                                               |
-| ----------------------------- | -------------------------------------------------- |
-| `mise run mods:find <query>`  | Search Modrinth for mods compatible with the pack. |
-| `mise run mods:add <slug...>` | Add mods through Pakku and print the lock diff.    |
-| `mise run mods:rm <slug...>`  | Remove mods and print the lock diff.               |
-| `mise run mods:update`        | Update all mods, or only the given `<slug...>`.    |
+| Task                          | Does                                                                                                      |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `mise run mods:find <query>`  | Search Modrinth for mods compatible with the pack.                                                        |
+| `mise run mods:add <slug...>` | Add mods through Pakku and print the lock diff. `--cf <slug...>` adds from CurseForge (needs an API key). |
+| `mise run mods:rm <slug...>`  | Remove mods and print the lock diff.                                                                      |
+| `mise run mods:update`        | Update all mods, or only the given `<slug...>`.                                                           |
 
 ## Quality
 

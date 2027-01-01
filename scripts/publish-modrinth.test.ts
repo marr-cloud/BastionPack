@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { strToU8, zipSync } from "fflate";
 import { BastionError } from "./lib/errors.ts";
 import type { ModrinthClient } from "./lib/modrinth.ts";
-import { buildVersionPayload, publishModrinth } from "./publish-modrinth.ts";
+import { buildVersionPayload, parseArgs, publishModrinth } from "./publish-modrinth.ts";
 
 function makeMrpack(versionId = "1.0.0-beta.2"): string {
     const index = {
@@ -198,4 +198,11 @@ test("skipExisting still publishes when the version is new", async () => {
     });
     assert.equal(r.status, "published");
     assert.equal(calls.create, 1);
+});
+
+test("parseArgs rejects --version without a value instead of using the latest tag", () => {
+    for (const argv of [["--version"], ["--version="], ["--version", "--dry-run"]]) {
+        assert.throws(() => parseArgs(argv), BastionError, argv.join(" "));
+    }
+    assert.equal(parseArgs(["--version", "1.0.0"]).version, "1.0.0");
 });

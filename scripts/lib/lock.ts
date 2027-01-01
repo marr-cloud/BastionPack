@@ -11,7 +11,9 @@ export type LockProject = {
     slug: Record<string, string>;
     name: Record<string, string>;
     id: Record<string, string>;
-    files: unknown[];
+    /** `type` is the provider: modrinth, curseforge or github. */
+    files: { type: string; file_name: string }[];
+    redistributable?: boolean;
 };
 
 export type PakkuLock = {
@@ -40,6 +42,16 @@ export type PakkuConfig = {
     >;
     export_server_side_projects_to_client?: boolean;
 };
+
+/** Every name `pakku.json` may use for a project. */
+export function lockKeys(p: LockProject): string[] {
+    return [...Object.values(p.slug), ...Object.values(p.name), ...Object.values(p.id)];
+}
+
+export function projectConfig(p: LockProject, config: PakkuConfig) {
+    const key = lockKeys(p).find((k) => config.projects?.[k] !== undefined);
+    return key === undefined ? undefined : config.projects?.[key];
+}
 
 const DOCS = "docs/troubleshooting.md";
 

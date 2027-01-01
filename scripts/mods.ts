@@ -1,6 +1,7 @@
 import { copyFileSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { BastionError, main } from "./lib/errors.ts";
+import { needsCurseForgeKey, requireCurseForgeKey } from "./lib/curseforge.ts";
 import { readLock } from "./lib/lock.ts";
 import { createModrinthClient, defaultUserAgent, formatSearchTable } from "./lib/modrinth.ts";
 import type { RunResult } from "./lib/exec.ts";
@@ -19,7 +20,7 @@ export function parseModsArgs(argv: string[]): ModsCommand {
             docs: USAGE_DOCS,
         });
     }
-    if (cmd !== "update" && rest.length === 0) {
+    if (cmd !== "update" && (rest.length === 0 || (rest.length === 1 && rest[0] === "--cf"))) {
         throw new BastionError(`mods:${cmd} needs at least one argument`, {
             hint: `e.g. mise run mods:${cmd} <${cmd === "find" ? "query" : "slug"}>`,
             docs: USAGE_DOCS,
@@ -51,9 +52,34 @@ async function find(root: string, query: string): Promise<void> {
 }
 
 export type ChangeDeps = {
-    pakku: (args: string[], opts?: { inherit?: boolean }) => Promise<RunResult>;
+    pakku: (args: string[], opts?: { inherit?: boolean; noInput?: boolean }) => Promise<RunResult>;
     log: (line: string) => void;
+    env?: Record<string, string | undefined>;
 };
+
+const inLock = (root: string, slug: string) =>
+    readLock(root).projects.some(
+        (p) => p.slug["curseforge"] === slug || p.id["curseforge"] === slug,
+    );
+
+/**
+ * `add --cf <slug...>`. Pakku resolves CurseForge dependencies and updates only in a multiplatform
+ * pack, so the first CurseForge mod switches the target. It exits 0 even when it adds nothing.
+ */
+async function addFromCurseForge(
+    root: string,
+    slugs: string[],
+    deps: ChangeDeps,
+): Promise<{ code: number; args: string[] }> {
+    const quiet = { inherit: true, noInput: true };
+    const steps = slugs.map((s) => ["-y", "add", "prj", "--cf", s]);
+    if (!needsCurseForgeKey(readLock(root))) steps.unshift(["-y", "set", "-t", "multiplatform"]);
+    for (const args of steps) {
+        const r = await deps.pakku(args, quiet);
+        if (r.code !== 0) return { code: r.code, args };
+    }
+    return { code: 0, args: [] };
+}
 
 export async function changeMods(
     root: string,
@@ -61,14 +87,41 @@ export async function changeMods(
     rest: string[],
     deps: ChangeDeps = { pakku, log: console.log },
 ): Promise<void> {
-    readLock(root); // validates the lock exists and is well-formed
+    const lock = readLock(root); // validates the lock exists and is well-formed
+    const fromCf = cmd === "add" && rest[0] === "--cf";
+    if (cmd === "add" && !fromCf && rest.includes("--cf") && !needsCurseForgeKey(lock)) {
+        throw new BastionError(
+            "This pack only targets Modrinth, so Pakku would skip dependencies",
+            {
+                hint: "use `mise run mods:add --cf <slug...>`",
+                docs: USAGE_DOCS,
+            },
+        );
+    }
+    if (cmd !== "rm" && (fromCf || needsCurseForgeKey(lock))) requireCurseForgeKey(deps.env);
     const lockPath = join(root, "pakku-lock.json");
     const before = join(root, "build", ".lock-before.json");
     mkdirSync(dirname(before), { recursive: true });
     copyFileSync(lockPath, before);
-    const args = cmd === "update" ? ["update", ...(rest.length ? rest : ["-a"])] : [cmd, ...rest];
+    let args = cmd === "update" ? ["update", ...(rest.length ? rest : ["-a"])] : [cmd, ...rest];
     try {
-        const r = await deps.pakku(args, { inherit: true });
+        let r: { code: number };
+        if (fromCf) {
+            const slugs = rest.slice(1);
+            const result = await addFromCurseForge(root, slugs, deps);
+            r = result;
+            if (result.code !== 0) args = result.args;
+            const missing = slugs.filter((s) => !inLock(root, s));
+            if (missing.length === slugs.length) copyFileSync(before, lockPath); // undo the target switch
+            if (r.code === 0 && missing.length > 0) {
+                throw new BastionError(`Not added from CurseForge: ${missing.join(", ")}`, {
+                    hint: "use the slug from the mod's CurseForge URL, and check it has a file for this Minecraft version and loader",
+                    docs: "docs/troubleshooting.md#mods-pakku-failed",
+                });
+            }
+        } else {
+            r = await deps.pakku(args, { inherit: true });
+        }
         const changed = readFileSync(lockPath, "utf8") !== readFileSync(before, "utf8");
         if (r.code !== 0 && !changed) {
             throw new BastionError(`pakku ${args.join(" ")} failed (exit ${r.code})`, {

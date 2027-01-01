@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guide for AI coding agents (and humans) working in this repository. BastionPack is a Modrinth-first Minecraft 1.21.1 NeoForge modpack template. Promise: reliable, robust, easy to troubleshoot.
+Guide for AI coding agents (and humans) working in this repository. BastionPack is a Prism-first Minecraft 1.21.1 NeoForge modpack template: mods from Modrinth, CurseForge and GitHub, one `.mrpack` for players and server. Promise: reliable, robust, easy to troubleshoot.
 
 ## Repo map
 
