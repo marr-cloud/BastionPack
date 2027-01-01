@@ -6,22 +6,21 @@ Prefer the `mise run` wrappers (`mise run mods:add` etc.). Call Pakku directly w
 
 ## Commands used
 
-| Command                              | Use                                                                                                         |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `fetch`                              | Download the mods listed in the lock into `mods/`. Prism runs it before launch.                             |
-| `add <slug...>`                      | Add mods (and their dependencies). `add prj --cf <slug>` adds a CurseForge project (needs an API key).      |
-| `rm <slug...>`                       | Remove mods.                                                                                                |
-| `update -a`                          | Update all mods.                                                                                            |
-| `export`                             | Write `build/modrinth/*.mrpack` (and `build/curseforge/*.zip` for multiplatform, `build/serverpack/*.zip`). |
-| `diff`                               | Compare two lock files; `--markdown` for changelog text.                                                    |
-| `cfg -v <version>`                   | Set the pack version.                                                                                       |
-| `cfg prj -s BOTH <slug>`             | Set a project's side (flag before the slug). Writes `pakku.json`.                                           |
-| `cfg prj -r <slug>`                  | Mark a project redistributable.                                                                             |
-| `set -t <target>`                    | Set target: `modrinth`, `curseforge` or `multiplatform`.                                                    |
-| `credentials set --cf-api-key <key>` | Store a CurseForge API key (only for CurseForge access).                                                    |
-| `status`, `insp`                     | Inspect state and projects.                                                                                 |
+| Command                  | Use                                                                                                         |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `fetch`                  | Download the mods listed in the lock into `mods/`. Prism runs it before launch.                             |
+| `add <slug...>`          | Add mods (and their dependencies). `add prj --cf <slug>` adds a CurseForge project (needs an API key).      |
+| `rm <slug...>`           | Remove mods.                                                                                                |
+| `update -a`              | Update all mods.                                                                                            |
+| `export`                 | Write `build/modrinth/*.mrpack` (and `build/curseforge/*.zip` for multiplatform, `build/serverpack/*.zip`). |
+| `diff`                   | Compare two lock files; `--markdown` for changelog text.                                                    |
+| `cfg -v <version>`       | Set the pack version.                                                                                       |
+| `cfg prj -s BOTH <slug>` | Set a project's side (flag before the slug). Writes `pakku.json`.                                           |
+| `cfg prj -r <slug>`      | Mark a project redistributable.                                                                             |
+| `set -t <target>`        | Set target: `modrinth`, `curseforge` or `multiplatform`.                                                    |
+| `status`, `insp`         | Inspect state and projects.                                                                                 |
 
-`GITHUB_ACCESS_TOKEN` in the environment raises GitHub API rate limits.
+`CURSEFORGE_API_KEY` in the environment is used for CurseForge (the tasks read it from `.env`). `GITHUB_ACCESS_TOKEN` raises GitHub API rate limits.
 
 ## pakku.json project properties
 
@@ -31,6 +30,10 @@ Prefer the `mise run` wrappers (`mise run mods:add` etc.). Call Pakku directly w
 
 - In multiplatform packs, a project missing on the current platform is included as an override if redistributable, otherwise dropped.
 - Side detection comes from Modrinth metadata and can be wrong (issue #131).
+
+- Without a CurseForge key, `add` waits for input and `update` reports "up to date" with exit code 0. `fetch` and `export` need no key.
+- With target `modrinth`, CurseForge dependencies are not resolved and CurseForge mods are never updated.
+- A mod that cannot be exported is skipped with a message and exit code 0. `mise run build` turns that into an error.
 
 ## Known issues and mitigations
 

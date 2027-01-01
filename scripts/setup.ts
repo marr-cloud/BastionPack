@@ -44,7 +44,7 @@ main(async () => {
     const fetched = await pakku(["fetch"], { inherit: true });
     if (fetched.code !== 0) {
         throw new BastionError(`pakku fetch failed (exit ${fetched.code})`, {
-            hint: "see the Pakku output above; CurseForge-sourced mods may need an API key",
+            hint: "see the Pakku output above; check your network and retry",
             docs: "docs/troubleshooting.md#pakku-fetch",
         });
     }

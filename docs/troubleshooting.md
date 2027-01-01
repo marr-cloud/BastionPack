@@ -77,8 +77,8 @@ Each entry is symptom, cause, fix.
 ### Pakku fetch
 
 - Symptom: `pakku fetch failed` during `mise run setup`.
-- Cause: a mod file could not be downloaded (network, removed version, or a CurseForge-sourced mod without an API key).
-- Fix: read the Pakku output above the error. Retry. For CurseForge-only mods see [mod-not-on-modrinth](guides/mod-not-on-modrinth.md).
+- Cause: a mod file could not be downloaded (network or a removed version). Fetching never needs a CurseForge key.
+- Fix: read the Pakku output above the error. Retry.
 
 ### Pakku lock invalid
 
@@ -95,14 +95,20 @@ Each entry is symptom, cause, fix.
 ### Mods usage
 
 - Symptom: a `mods:` task prints a usage error.
-- Cause: missing `--` before the arguments, or no slug given.
-- Fix: `mise run mods:add sodium`. Use `mise run mods:find <query>` to look up slugs.
+- Cause: no slug given, or `prj --cf` on a pack that only targets Modrinth.
+- Fix: `mise run mods:add sodium`. Use `mise run mods:find <query>` to look up slugs. For CurseForge: `mise run mods:add --cf <slug>`.
 
 ### Mods pakku failed
 
-- Symptom: `pakku add … failed`, `pakku diff failed`, or a failure "after changing the lock".
+- Symptom: `pakku add … failed`, `Not added from CurseForge`, `pakku diff failed`, or a failure "after changing the lock".
 - Cause: unknown slug, no version for Minecraft 1.21.1 + NeoForge, or a dependency problem.
 - Fix: read the Pakku output above the error and check the slug with `mise run mods:find`. If the lock changed, review the printed diff; undo with `git checkout pakku-lock.json pakku.json`.
+
+### CurseForge key
+
+- Symptom: `CURSEFORGE_API_KEY is not set` or `CURSEFORGE_API_KEY looks incomplete`.
+- Cause: the pack uses CurseForge mods, and adding or updating mods needs an API key. "Looks incomplete" means the `$` signs in `.env` were read as variables.
+- Fix: copy `.env.example` to `.env` and set the key, writing every `$` as `\$`. In GitHub, set the secret `CURSEFORGE_API_KEY` without backslashes. See [mod-not-on-modrinth](guides/mod-not-on-modrinth.md#from-curseforge).
 
 ### Stale config project
 
@@ -141,6 +147,18 @@ Each entry is symptom, cause, fix.
 - Symptom: `pakku … failed` during build, or `pakku export finished but produced no .mrpack`.
 - Cause: Pakku could not fetch or export (bad `pakku.json`, missing files, network). `mise run build` runs `pakku fetch` first, because export silently drops GitHub-hosted mods whose jars were never downloaded.
 - Fix: read the Pakku output above the error, run `mise run doctor`, then `mise run build`.
+
+### Mods left out
+
+- Symptom: `Mods missing from the .mrpack`, or `its author blocks redistribution` in `mise run doctor`.
+- Cause: the author turned off third-party distribution on CurseForge, or a mod file could not be downloaded. Pakku only prints a line and continues, so you would have the mod but players and the server would not.
+- Fix: see [mods that block redistribution](guides/mod-not-on-modrinth.md#mods-that-block-redistribution). For a download problem, run `mise run setup` and build again.
+
+### Bundled CurseForge jars
+
+- Symptom: `The pack contains CurseForge jars and would be published`.
+- Cause: those jars are inside the `.mrpack`, and the repository is public (or you are uploading to Modrinth).
+- Fix: see [redistribution](guides/mod-not-on-modrinth.md#redistribution). If you set `ALLOW_BUNDLED_CF_JARS`, re-run the job. If you made the repository private, a re-run still sees it as public: delete the tag and push it again.
 
 ### Version detect
 

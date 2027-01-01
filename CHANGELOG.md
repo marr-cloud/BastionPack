@@ -6,12 +6,17 @@ All notable changes to this modpack are documented here. The format follows [Kee
 
 ### Changed
 
+- The template is now Prism first: playing with friends is the main path, and publishing is optional.
+- Adding or updating mods without a required CurseForge key is an error. Pakku used to wait for input or report "up to date".
 - **Breaking:** the toolchain is now mise, Java and Bun. go-task, pnpm and Node are gone, and every command runs as `mise run <task> [args]`: `task mods:add -- create` is now `mise run mods:add create`. Run `mise trust` and `mise install` once, then `mise run setup`.
 - **Breaking:** build and server options are flags: `mise run build --version x.y.z --serverpack` (was `VERSION=` and `SERVERPACK=true`) and `mise run server:up --env-pack` (was `SERVER_USE_ENV_PACK=true`). Unknown build arguments are an error instead of a silent dev build.
 - The local server uses a newer playit agent (was 1.0.8): plain logs in `docker logs` and a clean `docker stop`. Dependabot now also opens PRs for the pinned Docker images in `server/compose.yaml`.
 
 ### Added
 
+- CurseForge mods: `mise run mods:add --cf <slug...>` adds them with their dependencies. Their jars go inside the `.mrpack`, so players and the server need no API key.
+- `mise run build` fails if a mod in the lock is missing from the `.mrpack`, for example because its author blocks redistribution. `mise run doctor` reports those mods.
+- A public repository does not publish or upload a `.mrpack` that contains CurseForge jars unless `ALLOW_BUNDLED_CF_JARS` is `true`. Modrinth uploads have the same check.
 - Guide for [alternative account systems](docs/guides/alternative-accounts.md): authlib-injector, Drasl for mixed accounts, Loki, and the UUID change when a player switches.
 
 ### Removed
@@ -22,6 +27,7 @@ All notable changes to this modpack are documented here. The format follows [Kee
 
 ### Fixed
 
+- `mise run publish:modrinth --version` without a value is an error instead of using the latest tag.
 - Packs made from the template no longer fail `mise run test` right after `mise run init`: the init tests use the template's own files as fixtures and now skip once the repo is initialized. CI also initializes a copy of the template and runs its checks and tests.
 - `mise run init` names the local server's Docker Compose project after the pack (it was `bastionpack` in every pack, so two packs on one PC shared a project and the same world volume).
 - Server-only mods (side `SERVER`, for example worldgen mods) are now in the `.mrpack`, marked server-only. `mise run build` used `pakku export --no-server`, which also dropped them, so a server installed from the `.mrpack` (the local Docker server, the CI smoke test) never had them.

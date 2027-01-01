@@ -46,11 +46,14 @@ jobs:
 
             - name: Update all mods
               timeout-minutes: 10
+              env:
+                  # Only packs with CurseForge mods need it; the task fails with instructions if it is missing.
+                  CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
               run: |
                   mkdir -p build
                   cp pakku-lock.json build/old-pakku-lock.json
                   # stdin from /dev/null so any prompt fails fast instead of hanging
-                  java -jar pakku.jar update -a < /dev/null
+                  mise run mods:update < /dev/null
 
             - name: Detect changes
               id: changes

@@ -70,7 +70,7 @@ run = "bun scripts/mods.ts find"
 
 [tasks."mods:add"]
 raw_args = true
-description = "Add mods (Pakku) and show the lock diff: mods:add <slug...>"
+description = "Add mods (Pakku) and show the lock diff: mods:add <slug...>, or from CurseForge: mods:add --cf <slug...>"
 interactive = true
 run = "bun scripts/mods.ts add"
 

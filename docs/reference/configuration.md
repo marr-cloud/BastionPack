@@ -35,12 +35,12 @@ Pakku issue #141: `!` exclusions in `client_overrides`/`server_overrides` do not
 
 ## Other files
 
-| File           | Purpose                                                                                                     |
-| -------------- | ----------------------------------------------------------------------------------------------------------- |
-| `mise.toml`    | Pinned Java 21 and Bun, the task definitions, and the pinned `PAKKU_*` and `AUTHLIB_*` versions and hashes. |
-| `server/.env`  | Local server settings (gitignored, copy of `server/.env.example`).                                          |
-| `.env`         | Local publish credentials (gitignored): `MODRINTH_TOKEN`, `MODRINTH_PROJECT_ID`.                            |
-| `CHANGELOG.md` | Keep a Changelog format; releases promote `## [Unreleased]`.                                                |
+| File           | Purpose                                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------------------------- |
+| `mise.toml`    | Pinned Java 21 and Bun, the task definitions, and the pinned `PAKKU_*` and `AUTHLIB_*` versions and hashes.     |
+| `server/.env`  | Local server settings (gitignored, copy of `server/.env.example`).                                              |
+| `.env`         | Local keys (gitignored, copy of `.env.example`): `CURSEFORGE_API_KEY`, `MODRINTH_TOKEN`, `MODRINTH_PROJECT_ID`. |
+| `CHANGELOG.md` | Keep a Changelog format; releases promote `## [Unreleased]`.                                                    |
 
 ## Verify it worked
 

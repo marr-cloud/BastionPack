@@ -3,8 +3,10 @@ import { readdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { BastionError, main } from "./lib/errors.ts";
 import { run } from "./lib/exec.ts";
+import { readConfig, readLock } from "./lib/lock.ts";
 import { pakku } from "./lib/pakku.ts";
 import { repoRoot } from "./lib/paths.ts";
+import { findLeftOut, readPackContents } from "./lib/redistribution.ts";
 import { isSemver, previousReleaseTag } from "./lib/semver.ts";
 import { devVersion } from "./lib/version.ts";
 
@@ -183,6 +185,18 @@ if (import.meta.main) {
         const { serverpack } = args;
         console.log(`Building BastionPack ${version}${serverpack ? " (with serverpack)" : ""}`);
         const out = await build({ root, version, serverpack });
+        const leftOut = findLeftOut(
+            readLock(root),
+            readConfig(root),
+            await readPackContents(out.mrpack),
+        );
+        if (leftOut.length > 0) {
+            await rm(out.mrpack, { force: true });
+            throw new BastionError(`Mods missing from the .mrpack: ${leftOut.join(", ")}`, {
+                hint: "see the Pakku output above; `mise run doctor` lists the mods whose author blocks redistribution",
+                docs: "docs/troubleshooting.md#mods-left-out",
+            });
+        }
         console.log(`mrpack: ${out.mrpack}`);
         if (out.serverpack) console.log(`serverpack: ${out.serverpack}`);
     });

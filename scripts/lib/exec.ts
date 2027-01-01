@@ -7,6 +7,8 @@ export interface RunOptions {
     cwd?: string;
     env?: NodeJS.ProcessEnv;
     inherit?: boolean;
+    /** With `inherit`: show the output but give the child no stdin, so a prompt cannot block. */
+    noInput?: boolean;
 }
 
 export interface RunResult {
@@ -74,7 +76,9 @@ export function run(cmd: string, args: string[], opts: RunOptions = {}): Promise
         const child = spawn(file, argv, {
             cwd: opts.cwd,
             env,
-            stdio: opts.inherit ? "inherit" : ["ignore", "pipe", "pipe"],
+            stdio: opts.inherit
+                ? [opts.noInput ? "ignore" : "inherit", "inherit", "inherit"]
+                : ["ignore", "pipe", "pipe"],
             windowsVerbatimArguments: verbatim,
         });
         let stdout = "";

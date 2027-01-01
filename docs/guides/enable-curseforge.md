@@ -1,22 +1,18 @@
 # Enable CurseForge
 
-Use this when you also want to publish to CurseForge. It is off by default, and a Modrinth-only pack never needs a CurseForge key.
+Use this when you want to **publish** the pack on CurseForge. To only **use** CurseForge mods, see [mod-not-on-modrinth](mod-not-on-modrinth.md).
 
-> **UNVERIFIED.** CI never exercises this path, and the CurseForge zip contents and the export with a CurseForge API key have not been tested. Treat the steps as a starting point and check the first build by hand.
+> **UNVERIFIED.** `mise run build` does write the CurseForge zip, but uploading and importing it has not been tested. Check the first one by hand.
 
 ## Steps
 
-1. Switch the pack to export both platforms:
+1. The pack must target both platforms. Adding a CurseForge mod does it (`mise run mods:add --cf <slug>`); otherwise run `java -jar pakku.jar set -t multiplatform`.
 
-    ```sh
-    java -jar pakku.jar set -t multiplatform
-    ```
-
-    `mise run build` then also writes `build/curseforge/*.zip`. Mods missing on one platform may produce warnings (see [mod-not-on-modrinth](mod-not-on-modrinth.md)). Mods added from Modrinth have no CurseForge ids: re-add them from CurseForge, or the export skips them. Exporting needs a CurseForge API key; set it with `java -jar pakku.jar credentials set --cf-api-key <key>` (see [pakku reference](../reference/pakku.md)).
-
-    After this switch `pakku-lock.json` reports `multiplatform`; the lock test only checks its shape, so `mise run test` keeps passing.
+    `mise run build` then also writes `build/curseforge/*.zip`. Mods without a CurseForge id are packed inside that zip. Exporting needs no API key; adding and updating mods does.
 
 2. Create a CurseForge project and an upload API token (CurseForge for Studios, https://console.curseforge.com/).
+   This upload token is not the API key used to add mods.
+
 3. In the GitHub repo set secret `CURSEFORGE_TOKEN` and variables `CURSEFORGE_ID` (project id) and `ENABLE_CURSEFORGE` set to `true`. Optional: `BUILD_SERVERPACK` set to `true` also builds the server zip.
 4. Release as usual (`mise run release x.y.z`). Without `ENABLE_CURSEFORGE` the step is skipped.
 

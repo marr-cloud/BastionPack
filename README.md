@@ -2,13 +2,15 @@
 
 # BastionPack
 
-A Minecraft 1.21.1 NeoForge modpack template for packdevs who publish on **Modrinth**. Reliable, robust, easy to troubleshoot: when something goes wrong, the tooling says what happened and links to the fix.
+A Minecraft 1.21.1 NeoForge modpack template for playing with friends on **Prism Launcher**, with mods from Modrinth, CurseForge and GitHub, and a server that always matches the client. Reliable, robust, easy to troubleshoot: when something goes wrong, the tooling says what happened and links to the fix.
 
 BastionPack is derived from [PanPack](https://github.com/ThePansmith/PanPack) by ThePansmith (LGPL-3.0). Thanks to the PanPack authors for the original template and ideas.
 
 ## Features
 
-- **Modrinth first**: `mise run build` produces a `.mrpack`; `mise run release x.y.z` tags and CI publishes (GitHub Release, Modrinth, optional Discord). CurseForge is supported but off by default.
+- **Mods from any platform, one file**: `mise run build` produces a `.mrpack` that friends import in Prism and the server installs. Only you need a CurseForge key, and only if you use CurseForge mods.
+- **No silent gaps**: the build fails if a mod would be missing from the pack, and a public repo does not publish CurseForge jars by accident.
+- **Releases**: `mise run release x.y.z` tags, and CI creates the GitHub Release. Publishing to Modrinth, Discord and CurseForge is optional.
 - **One source of truth**: the client pack and the server are built from the same `pakku-lock.json`, so their mod lists cannot diverge.
 - **One command per action**: `mise tasks` shows everything: setup, add a mod, check, build, run a server, release.
 - **Pinned and verified tools**: Pakku is pinned with a SHA-256; Java and Bun come from `mise`, which also runs every command.

@@ -41,6 +41,13 @@ jobs:
                   if [ "$BUILD_SERVERPACK" = "true" ]; then args+=(--serverpack); fi
                   mise run build "${args[@]}"
 
+            # Before anything is published: stops if a public repository would redistribute CurseForge jars.
+            - name: Check redistribution
+              env:
+                  REPO_PRIVATE: ${{ github.event.repository.private }}
+                  ALLOW_BUNDLED_CF_JARS: ${{ vars.ALLOW_BUNDLED_CF_JARS }}
+              run: bun scripts/check-redistribution.ts
+
             - name: Server smoke test
               run: mise run server:smoke
               timeout-minutes: 20
@@ -74,6 +81,7 @@ jobs:
               env:
                   MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
                   MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+                  ALLOW_BUNDLED_CF_JARS: ${{ vars.ALLOW_BUNDLED_CF_JARS }}
               run: |
                   if [ -z "$MODRINTH_TOKEN" ] || [ -z "$MODRINTH_PROJECT_ID" ]; then
                     echo "::notice::Skipping Modrinth upload: set the MODRINTH_TOKEN secret and the MODRINTH_PROJECT_ID variable to enable it."
